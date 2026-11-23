@@ -19,7 +19,7 @@ This document provides a comprehensive, curated list and analysis of modern code
   - **Self-hosted on servers:** [microsandbox](#43-microsandbox-self-hosted-microvms-for-untrusted-code) · [Kata Containers](#48-kata-containers-secure-container-runtime) · [llm-sandbox](#410-llm-sandbox-a-self-hosted-library-for-llm-generated-code) · [Kubernetes Agent Sandbox](#421-kubernetes-agent-sandbox-declarative-sandboxes-on-your-own-cluster)
   - **On your own machine:** [Docker Sandboxes](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) · [Apple Containerization](#414-apple-containerization-vm-backed-containers-for-macos) · [NVIDIA OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) · [Brig](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) · [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows)
   - **Other:** [WebContainers](#44-webcontainers-browser-native-development-runtime) · [Other platforms & CDEs](#49-other-notable-platforms--cloud-development-environments-cdes)
-- [5. Credential Injection Proxies](#5-credential-injection-proxies-keeping-secrets-out-of-sandboxed-code): [iron-proxy](#51-iron-proxy-an-egress-firewall-for-untrusted-workloads) · [Agent Vault](#52-infisical-agent-vault-a-local-tls-terminating-credential-proxy)
+- [5. Credential Injection Proxies](#5-credential-injection-proxies-keeping-secrets-out-of-sandboxed-code): [iron-proxy](#51-iron-proxy-an-egress-firewall-for-untrusted-workloads) · [Agent Vault](#52-infisical-agent-vault-a-local-tls-terminating-credential-proxy) · [aquaman](#53-aquaman-a-local-credential-proxy-that-reads-from-your-own-vault)
 - [6. Docker vs MicroVM](#6-docker-vs-microvm-for-sandboxing)
 - [7. Choosing Your Sandbox](#7-choosing-your-sandbox-a-decision-framework)
   - [Axis 1: Security vs. Performance vs. Compatibility](#axis-1-security-vs-performance-vs-compatibility)
@@ -770,7 +770,7 @@ While the platforms above are specialized sandboxing runtimes, the broader categ
 
 A sandbox stops an agent from touching your filesystem or process tree, but it doesn't answer a separate question: how does that agent call an authenticated API without ever holding the actual API key? Several platforms above, [**Docker Sandboxes** ↓](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents), [**Vercel Sandbox** ↓](#412-vercel-sandbox-firecracker-microvms-for-agent-workloads), [**AWS Bedrock AgentCore** ↓](#413-aws-bedrock-agentcore-managed-agent-runtime--code-interpreter), [**nono** ↓](#418-nono-per-tool-call-brokered-sandboxing-for-agents), and [**Deno Sandbox** ↓](#419-deno-sandbox-firecracker-microvms-on-deno-deploy), all answer it the same way: route outbound traffic through a proxy, give the sandboxed code a placeholder token instead of the real credential, and have the proxy swap in the real value only when a request matches an allowed destination. If the sandbox is compromised, whatever it exfiltrates is a token that's worthless outside the proxy.
 
-The two projects below implement that pattern as standalone, general-purpose tools rather than as a feature bundled into one specific sandbox platform, so they can sit in front of any sandbox, container, or CI job you already run.
+The three projects below implement that pattern as standalone, general-purpose tools rather than as a feature bundled into one specific sandbox platform, so they can sit in front of any sandbox, container, or CI job you already run.
 
 ### **5.1. iron-proxy: An Egress Firewall for Untrusted Workloads**
 
@@ -803,6 +803,22 @@ The two projects below implement that pattern as standalone, general-purpose too
   * **Filesystem Access:** Not applicable; it's a network proxy, not a filesystem sandbox.
   * **Network Access:** All HTTPS traffic from the agent passes through the proxy by design (that's the entire mechanism); credential swapping happens per matched request rather than per allowlisted domain.
   * **Workload Suitability:** Built for agent harnesses specifically, with support called out for Claude Code, OpenClaw, Hermes, and custom agents, rather than being a general CI/workload egress tool the way iron-proxy is.
+
+### **5.3. aquaman: A Local Credential Proxy That Reads From Your Own Vault**
+
+* **Overview:** aquaman is a local daemon that keeps API keys in a vault the user already runs (macOS Keychain, 1Password, Bitwarden, HashiCorp Vault, Keeper, KeePassXC) and adds them to outbound requests, so the agent process holds a marker or a local token and never the key. Clients reach it by base URL, over a Unix socket or a token-gated loopback port, so there is no TLS interception and no certificate authority to install. An agent can ask for a credential it lacks, and a person supplies or approves it in a native dialog; the agent never handles the value.
+* **GitHub:** [tech4242/aquaman](https://github.com/tech4242/aquaman)
+* **Website:** [aquaman.sh](https://aquaman.sh)
+* **Launch Date:** First released February 2026.
+* **GitHub Stars:** Approximately 40, with commits as recently as this month.
+* **License:** **Apache-2.0**.
+* **Hosting:**
+  * **SaaS:** No.
+  * **Self-Hosted:** Yes, exclusively. Installed from npm and run as a user-level daemon, optionally as a login item.
+* **Capabilities:**
+  * **Filesystem Access:** Not applicable; it mediates credentials and outbound requests, it doesn't sandbox a filesystem itself.
+  * **Network Access:** It handles only the requests a client sends to it, for services it has a definition for (27 built in, more through a config file), and checks a per-service method and path policy before any credential is read. It is not an egress firewall: traffic that does not go through it is not seen.
+  * **Workload Suitability:** Built for agent hosts: Claude Code and Codex (credentials injected per command through hooks, redacted from the output), OpenClaw and Hermes (model traffic routed through the proxy), and as the credential source for NVIDIA OpenShell and Docker Sandboxes. Every use is an entry in a hash-chained audit log whose position is anchored in the vault.
 
 ## **6\. Docker vs MicroVM for Sandboxing**
 
