@@ -15,7 +15,7 @@ This document provides a comprehensive, curated list and analysis of modern code
   - [**OS-native process sandboxing:**](#25-os-native-process-sandboxing-no-container-no-vm) [bubblewrap](#bubblewrap) · [Seatbelt](#macos-seatbelt) · [Landlock](#landlock)
 - [3. Feature Matrix](#3-feature-matrix-at-a-glance-comparison) · [**By host OS: macOS, Linux, Windows**](#31-by-host-os-macos-linux-windows)
 - [4. Platform Profiles](#4-in-depth-platform-profiles)
-  - **Cloud / SaaS:** [e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Daytona](#42-daytona-secure--elastic-infrastructure-for-ai-code) · [Replit](#45-replit-collaborative-browser-based-development) · [Cloudflare Workers](#46-cloudflare-workers-edge-computing-with-v8-isolates) · [Fly.io](#47-flyio-modern-application-hosting-with-microvms) · [Vercel Sandbox](#412-vercel-sandbox-firecracker-microvms-for-agent-workloads) · [AWS AgentCore](#413-aws-bedrock-agentcore-managed-agent-runtime--code-interpreter) · [Koyeb](#416-koyeb-sandboxes-bare-metal-microvms-for-ai-agents) · [Deno Sandbox](#419-deno-sandbox-firecracker-microvms-on-deno-deploy) · [Cloudflare Sandbox](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker)
+  - **Cloud / SaaS:** [e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Daytona](#42-daytona-secure--elastic-infrastructure-for-ai-code) · [Replit](#45-replit-collaborative-browser-based-development) · [Cloudflare Workers](#46-cloudflare-workers-edge-computing-with-v8-isolates) · [Fly.io](#47-flyio-modern-application-hosting-with-microvms) · [Vercel Sandbox](#412-vercel-sandbox-firecracker-microvms-for-agent-workloads) · [AWS AgentCore](#413-aws-bedrock-agentcore-managed-agent-runtime--code-interpreter) · [Koyeb](#416-koyeb-sandboxes-bare-metal-microvms-for-ai-agents) · [Deno Sandbox](#419-deno-sandbox-firecracker-microvms-on-deno-deploy) · [Cloudflare Sandbox](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker) · [Heaven](#425-heaven-persistent-linux-vms-for-agents-in-shared-pools)
   - **Self-hosted on servers:** [microsandbox](#43-microsandbox-self-hosted-microvms-for-untrusted-code) · [Kata Containers](#48-kata-containers-secure-container-runtime) · [llm-sandbox](#410-llm-sandbox-a-self-hosted-library-for-llm-generated-code) · [Kubernetes Agent Sandbox](#421-kubernetes-agent-sandbox-declarative-sandboxes-on-your-own-cluster)
   - **On your own machine:** [Docker Sandboxes](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) · [Apple Containerization](#414-apple-containerization-vm-backed-containers-for-macos) · [NVIDIA OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) · [Brig](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) · [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows)
   - **Other:** [WebContainers](#44-webcontainers-browser-native-development-runtime) · [Other platforms & CDEs](#49-other-notable-platforms--cloud-development-environments-cdes)
@@ -303,6 +303,7 @@ The following table provides a high-level, comparative overview of the leading c
 | [**srt** ↓](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) | OS-native (Seatbelt on macOS, bubblewrap on Linux) | Oct 2025 | 7.3k+ | Apache-2.0 | Yes (Only) | No | Writes allow-listed, reads deny-listed | Denied by default, per-domain allowlist via host proxies | Short & Long-Running (local processes) |
 | [**Cloudflare Sandbox SDK** ↓](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker) | Linux VMs (Cloudflare Containers) owned by Durable Objects | Jun 2025 (beta), Oct 2026 (SDK v1.0) | 1.1k+ (SDK) | Apache-2.0 (SDK) / Proprietary (platform) | No | Yes | Persistent per sandbox; R2 backups, S3 mounts | On or off per sandbox, egress decided by the Worker | Short & Long-Running |
 | [**Microsoft MXC** ↓](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows) | OS-native backends (ProcessContainer, Windows Sandbox, WSLC, bubblewrap, Seatbelt) | Feb 2026 (repo), Jun 2026 (preview at Build) | 3.2k+ | MIT | Yes (Only) | No | Read-only / read-write / denied path lists | Outbound controls via proxy; host filtering depends on backend | Short & Long-Running |
+| [**Heaven** ↓](#425-heaven-persistent-linux-vms-for-agents-in-shared-pools) | Hardware VMs (one per Computer) | Nov 2026 | N/A | Proprietary | No | Yes | Persistent | Full | Long-Running & Stateful |
 
 ### **3.1. By Host OS: macOS, Linux, Windows**
 
@@ -765,6 +766,24 @@ While the platforms above are specialized sandboxing runtimes, the broader categ
   * **Workload Suitability:** One-shot create-and-run calls or persistent containers with a full lifecycle (provision, start, execute, stop, deprovision).
 * **Adoption:** GitHub Copilot CLI uses MXC process isolation; NVIDIA brought [OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) to Windows on top of it, and OpenClaw runs on Windows through it.
 * **Unique Value Proposition:** An OS vendor's own containment API for agents, with a learning mode that records what a trusted tool actually touches and turns it into a policy. Note that eligible Windows builds send required diagnostic data to Microsoft.
+
+### **4.25. Heaven: Persistent Linux VMs for Agents in Shared Pools**
+
+* **Overview:** [Heaven](https://heaven.dev) sells capacity in blocks of vCPUs, memory and storage, and a pool's Computers share it: a busy Computer uses what idle ones leave free. Each Computer is a Linux virtual machine with root, a persistent disk and its own HTTPS address, private by default. Computers are not put to sleep when idle, so agent loops, dev servers and scheduled jobs keep running.
+* **Built on:** Hardware virtual machines, one per Computer, each with its own kernel, memory and disk ([security](https://heaven.dev/docs/security)).
+* **GitHub:** None public.
+* **Website:** [heaven.dev](https://heaven.dev) ([docs](https://heaven.dev/docs), [pricing](https://heaven.dev/pricing))
+* **Launch Date:** November 2026.
+* **GitHub Stars:** N/A.
+* **License:** **Proprietary**.
+* **Hosting:**
+  * **SaaS:** Yes, exclusively, in one region (Montreal), with no SLA yet.
+  * **Self-Hosted:** No.
+* **Capabilities:**
+  * **Filesystem Access:** A persistent disk per Computer. [Snapshots](https://heaven.dev/docs/snapshots) before a risky change and restore, copies that start from the original's data, and hourly backups to a separate location.
+  * **Network Access:** Outbound over IPv4, with TCP port 25 blocked ([networking](https://heaven.dev/docs/networking)). Inbound through each Computer's HTTPS address, SSH, custom domains and public ports. Computers share no private network.
+  * **Workload Suitability:** **Long-running and stateful**: a new Computer runs in about 2 seconds ([performance](https://heaven.dev/docs/performance)) and is not put to sleep when idle ([homepage](https://heaven.dev)). x86-64 only, no GPUs.
+* **Unique Value Proposition:** Many mostly idle agents share one pool's CPU and memory instead of each holding a machine of its own. [Integrations](https://heaven.dev/docs/integrations) keep GitHub and model API credentials outside the VM, the same idea as [Section 5](#5-credential-injection-proxies-keeping-secrets-out-of-sandboxed-code), and agents drive it through an [MCP server](https://heaven.dev/docs/mcp), the `heaven` CLI or the HTTP API. Claude Code, Codex, OpenCode and Pi come installed.
 
 ## **5\. Credential Injection Proxies: Keeping Secrets Out of Sandboxed Code**
 
