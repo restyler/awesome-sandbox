@@ -17,7 +17,7 @@ This document provides a comprehensive, curated list and analysis of modern code
 - [4. Platform Profiles](#4-in-depth-platform-profiles)
   - **Cloud / SaaS:** [e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Daytona](#42-daytona-secure--elastic-infrastructure-for-ai-code) · [Replit](#45-replit-collaborative-browser-based-development) · [Cloudflare Workers](#46-cloudflare-workers-edge-computing-with-v8-isolates) · [Fly.io](#47-flyio-modern-application-hosting-with-microvms) · [Vercel Sandbox](#412-vercel-sandbox-firecracker-microvms-for-agent-workloads) · [AWS AgentCore](#413-aws-bedrock-agentcore-managed-agent-runtime--code-interpreter) · [Koyeb](#416-koyeb-sandboxes-bare-metal-microvms-for-ai-agents) · [Deno Sandbox](#419-deno-sandbox-firecracker-microvms-on-deno-deploy) · [Cloudflare Sandbox](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker)
   - **Self-hosted on servers:** [microsandbox](#43-microsandbox-self-hosted-microvms-for-untrusted-code) · [Kata Containers](#48-kata-containers-secure-container-runtime) · [llm-sandbox](#410-llm-sandbox-a-self-hosted-library-for-llm-generated-code) · [Kubernetes Agent Sandbox](#421-kubernetes-agent-sandbox-declarative-sandboxes-on-your-own-cluster)
-  - **On your own machine:** [Docker Sandboxes](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) · [Apple Containerization](#414-apple-containerization-vm-backed-containers-for-macos) · [NVIDIA OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) · [Brig](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) · [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows)
+  - **On your own machine:** [Docker Sandboxes](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) · [Apple Containerization](#414-apple-containerization-vm-backed-containers-for-macos) · [NVIDIA OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) · [Brig](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) · [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows) · [kumoba](#425-kumoba-self-hosted-vm-sandboxes-for-agents-with-a-desktop-they-drive-from-the-cli)
   - **Other:** [WebContainers](#44-webcontainers-browser-native-development-runtime) · [Other platforms & CDEs](#49-other-notable-platforms--cloud-development-environments-cdes)
 - [5. Credential Injection Proxies](#5-credential-injection-proxies-keeping-secrets-out-of-sandboxed-code): [iron-proxy](#51-iron-proxy-an-egress-firewall-for-untrusted-workloads) · [Agent Vault](#52-infisical-agent-vault-a-local-tls-terminating-credential-proxy)
 - [6. Docker vs MicroVM](#6-docker-vs-microvm-for-sandboxing)
@@ -102,6 +102,7 @@ Similar to Firecracker, libkrun is a library-based virtualization solution desig
 
 * **Adoption:** This technology is primarily used by:
   - [**microsandbox** ↓](#43-microsandbox-self-hosted-microvms-for-untrusted-code) - uses libkrun as its core virtualization technology for self-hosted sandboxing
+  - [**kumoba** ↓](#425-kumoba-self-hosted-vm-sandboxes-for-agents-with-a-desktop-they-drive-from-the-cli) - runs each Linux sandbox in a libkrun VM, on Apple silicon Macs and on Linux with KVM
   - **Podman** - Red Hat's rootless container engine can use libkrun for VM-level isolation while maintaining container compatibility
   - **crun** - OCI runtime that can use libkrun for enhanced security
 
@@ -303,6 +304,7 @@ The following table provides a high-level, comparative overview of the leading c
 | [**srt** ↓](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) | OS-native (Seatbelt on macOS, bubblewrap on Linux) | Oct 2025 | 7.3k+ | Apache-2.0 | Yes (Only) | No | Writes allow-listed, reads deny-listed | Denied by default, per-domain allowlist via host proxies | Short & Long-Running (local processes) |
 | [**Cloudflare Sandbox SDK** ↓](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker) | Linux VMs (Cloudflare Containers) owned by Durable Objects | Jun 2025 (beta), Oct 2026 (SDK v1.0) | 1.1k+ (SDK) | Apache-2.0 (SDK) / Proprietary (platform) | No | Yes | Persistent per sandbox; R2 backups, S3 mounts | On or off per sandbox, egress decided by the Worker | Short & Long-Running |
 | [**Microsoft MXC** ↓](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows) | OS-native backends (ProcessContainer, Windows Sandbox, WSLC, bubblewrap, Seatbelt) | Feb 2026 (repo), Jun 2026 (preview at Build) | 3.2k+ | MIT | Yes (Only) | No | Read-only / read-write / denied path lists | Outbound controls via proxy; host filtering depends on backend | Short & Long-Running |
+| [**kumoba** ↓](#425-kumoba-self-hosted-vm-sandboxes-for-agents-with-a-desktop-they-drive-from-the-cli) | libkrun VMs (Hypervisor.framework on macOS, KVM on Linux); macOS guests via Virtualization.framework | Nov 2026 | <10 | Apache-2.0 | Yes (Only) | No | Persistent per sandbox (disks kept across stop and start) | `open` / `allowlist` / `blocked`, changeable while running, every connection logged | Short & Long-Running |
 
 ### **3.1. By Host OS: macOS, Linux, Windows**
 
@@ -319,6 +321,7 @@ Cloud services ([e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Vercel Sandbox](
 | [**srt** ↓](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) | ✅ Seatbelt | ✅ bubblewrap | ⚠️ alpha | OS-native process sandbox + network proxy |
 | [**nono** ↓](#418-nono-per-tool-call-brokered-sandboxing-for-agents) | ✅ | ✅ | ⚠️ WSL2 | OS-native, per tool call |
 | [**Brig** ↓](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) | ✅ Apple silicon | ✅ | — | MicroVM per agent session |
+| [**kumoba** ↓](#425-kumoba-self-hosted-vm-sandboxes-for-agents-with-a-desktop-they-drive-from-the-cli) | ✅ Apple silicon | ✅ KVM | — | libkrun VM per sandbox; macOS guests on macOS 27 hosts |
 | [**Apple Containerization** ↓](#414-apple-containerization-vm-backed-containers-for-macos) | ✅ macOS 26, Apple silicon | — | — | Lightweight VM per container |
 | [**Amazing Sandbox** ↓](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) | ✅ Docker or Seatbelt | ✅ Docker or bubblewrap | ✅ Docker | Wrapper over whatever the OS has |
 | [**llm-sandbox** ↓](#410-llm-sandbox-a-self-hosted-library-for-llm-generated-code) | ✅ Docker / Podman | ✅ + bubblewrap, nsjail | ✅ Docker; ⚠️ MXC, WSL2 | Library with pluggable backends |
@@ -765,6 +768,28 @@ While the platforms above are specialized sandboxing runtimes, the broader categ
   * **Workload Suitability:** One-shot create-and-run calls or persistent containers with a full lifecycle (provision, start, execute, stop, deprovision).
 * **Adoption:** GitHub Copilot CLI uses MXC process isolation; NVIDIA brought [OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) to Windows on top of it, and OpenClaw runs on Windows through it.
 * **Unique Value Proposition:** An OS vendor's own containment API for agents, with a learning mode that records what a trusted tool actually touches and turns it into a policy. Note that eligible Windows builds send required diagnostic data to Microsoft.
+
+### **4.25. kumoba: Self-Hosted VM Sandboxes for Agents, with a Desktop They Drive from the CLI**
+
+* **Overview:** kumoba is one daemon (`kumobad`) that runs sandboxes for AI agents and the code they write, each a VM with its own kernel, on an Apple silicon Mac or a Linux machine with KVM. Agents use it through the `kumoba` CLI, a TypeScript SDK, a Rust crate or an HTTP API. Its default image has a Linux desktop with Chromium that any agent with a shell can see and use through CLI commands, while a person watches in the browser. Start with `kumoba run -- python3 -c 'print(1)'`.
+* **Built on:** [libkrun](#libkrun) (Hypervisor.framework on macOS, KVM on Linux) for Linux sandboxes; Apple's Virtualization.framework for macOS sandboxes
+* **GitHub:** [Parassharmaa/kumoba](https://github.com/Parassharmaa/kumoba)
+* **Website:** [kumoba.dev](https://kumoba.dev)
+* **Launch Date:** Public since 12 November 2026; v0.1.0 shipped on 13 November 2026. It is alpha, and the API may change between 0.x releases.
+* **GitHub Stars:** Fewer than 10 as of December 2026.
+* **License:** **Apache-2.0**. libkrunfw ships a GPL-2.0 Linux kernel.
+* **Hosting:**
+  * **SaaS:** No.
+  * **Self-Hosted:** Yes, exclusively: on a laptop, a server or a cloud VM with hardware virtualization. One daemon can serve other machines over TLS, and a fleet mode spreads sandboxes across several hosts.
+* **Underlying Technology:** One libkrun worker process per Linux sandbox, with a guest agent over vsock, a copy-on-write disk per sandbox over a shared base image, and an egress proxy on the host. On an Apple silicon Mac with macOS 27 or later, a sandbox can run macOS instead, through Virtualization.framework.
+* **Requirements:** An Apple silicon Mac with macOS 14 or later and libkrun from Homebrew, or Linux on x86-64 or arm64 with `/dev/kvm` and `zstd`. No account.
+* **Capabilities:**
+  * **Filesystem Access:** Each sandbox has its own persistent disk, kept across stop and start, with file read, write and list commands; sandboxes can be exported and imported between hosts. Host directory mounts are not offered.
+  * **Network Access:** Per sandbox: `open`, `allowlist` (hosts, wildcards, IPs, ports) or `blocked`, changeable while the sandbox runs, with a log of every connection. Secrets stay on the host: the guest holds a placeholder, and kumobad puts the real value into HTTPS requests to the hosts you allow.
+  * **Computer Use:** `kumoba screenshot`, `kumoba ui-tree` (the visible buttons and fields with the point to click), `kumoba click`, `type`, `key`, `scroll` and `drag` drive the desktop, and a live view in the browser shows every step. macOS sandboxes have the live view but not these commands.
+  * **Workload Suitability:** One-shot runs (`kumoba run`, a fresh VM deleted afterwards) or long-lived sandboxes with start, stop and stop-if-idle.
+* **Agent Integration:** An agent skill (`npx skills add Parassharmaa/kumoba`) for Claude Code, Codex, Cursor and others; every CLI command has a JSON Schema (`kumoba commands --json`) and returns the guest's exit code.
+* **Unique Value Proposition:** A self-hosted sandbox that gives an agent a whole computer, desktop included, on the developer's own Mac or Linux machine, with egress allowlists and secrets the guest never sees.
 
 ## **5\. Credential Injection Proxies: Keeping Secrets Out of Sandboxed Code**
 
