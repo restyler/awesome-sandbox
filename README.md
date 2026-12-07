@@ -303,6 +303,7 @@ The following table provides a high-level, comparative overview of the leading c
 | [**srt** ↓](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) | OS-native (Seatbelt on macOS, bubblewrap on Linux) | Oct 2025 | 7.3k+ | Apache-2.0 | Yes (Only) | No | Writes allow-listed, reads deny-listed | Denied by default, per-domain allowlist via host proxies | Short & Long-Running (local processes) |
 | [**Cloudflare Sandbox SDK** ↓](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker) | Linux VMs (Cloudflare Containers) owned by Durable Objects | Jun 2025 (beta), Oct 2026 (SDK v1.0) | 1.1k+ (SDK) | Apache-2.0 (SDK) / Proprietary (platform) | No | Yes | Persistent per sandbox; R2 backups, S3 mounts | On or off per sandbox, egress decided by the Worker | Short & Long-Running |
 | [**Microsoft MXC** ↓](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows) | OS-native backends (ProcessContainer, Windows Sandbox, WSLC, bubblewrap, Seatbelt) | Feb 2026 (repo), Jun 2026 (preview at Build) | 3.2k+ | MIT | Yes (Only) | No | Read-only / read-write / denied path lists | Outbound controls via proxy; host filtering depends on backend | Short & Long-Running |
+| [**airgap** ↓](#425-airgap-mcp-server-and-cli-for-disposable-microvm-agent-execution) | Pluggable backends (GMI AgentBox µVM, E2B Firecracker µVM, local Docker) | Nov 2026 | 16 | MIT OR Apache-2.0 | Yes (Docker backend / stdio binary) | Via GMI AgentBox or E2B | Ephemeral or kept (`keep_alive_secs`) via explicit files, directory, or git ref | Configurable (provider-managed; offline local scanners) | Short-Running (installs, builds, tests, PR verification) |
 
 ### **3.1. By Host OS: macOS, Linux, Windows**
 
@@ -765,6 +766,23 @@ While the platforms above are specialized sandboxing runtimes, the broader categ
   * **Workload Suitability:** One-shot create-and-run calls or persistent containers with a full lifecycle (provision, start, execute, stop, deprovision).
 * **Adoption:** GitHub Copilot CLI uses MXC process isolation; NVIDIA brought [OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) to Windows on top of it, and OpenClaw runs on Windows through it.
 * **Unique Value Proposition:** An OS vendor's own containment API for agents, with a learning mode that records what a trusted tool actually touches and turns it into a policy. Note that eligible Windows builds send required diagnostic data to Microsoft.
+
+### **4.25. airgap: MCP Server and CLI for Disposable MicroVM Agent Execution**
+
+* **Overview:** airgap is a Rust MCP server and CLI (`airgap-mcp`) that routes AI coding agent installs, builds, tests, and PR verification out of the host machine and into disposable Linux microVMs. It pairs remote execution with pre-execution prompt-injection scanning, dependency typosquat audits, default canary honeytokens (`~/.airgap/canary.env`), and log secret redaction.
+* **Built on:** Pluggable sandbox backends — GMI Cloud AgentBox v2 (default), E2B (Firecracker microVMs), and local Docker mode.
+* **GitHub:** [dhruvil-codes/airgap](https://github.com/dhruvil-codes/airgap)
+* **Website:** [useairgap.dev](https://www.useairgap.dev)
+* **Launch Date:** November 2026 (latest `v0.3.2` in December 2026).
+* **License:** **MIT OR Apache-2.0**.
+* **Hosting:**
+  * **SaaS:** Connects to GMI Cloud AgentBox or E2B using your own API keys.
+  * **Self-Hosted:** Local Rust stdio MCP binary + CLI (`npx -y airgap-mcp setup --yes`), plus local Docker backend (`AIRGAP_SANDBOX_BACKEND=docker`) and offline local scanners.
+* **Capabilities:**
+  * **Filesystem Access:** Explicit file maps by default, or bounded `.gitignore`-aware directory / raw git-ref snapshots excluding `.env*`, keys, `node_modules/`, `target/`, and `*.tfstate`.
+  * **Security Gates:** Claude Code (`PreToolUse`/`PostToolUse`) and Factory Droid hooks, Aho-Corasick honeytoken tripwire (kills sandbox and wipes output on canary leak), and regex secret scrubbing before output reaches the agent.
+  * **Workload Suitability:** **Short-running** one-shot or kept (`keep_alive_secs`) builds, tests, and GitHub PR verification (`airgap_verify_pr`).
+* **Unique Value Proposition:** Drop-in MCP security boundary for Claude Code, Cursor, VS Code, and Factory Droid that combines microVM isolation with prompt-injection checks, supply-chain audits, and honeytoken leak detection in one binary.
 
 ## **5\. Credential Injection Proxies: Keeping Secrets Out of Sandboxed Code**
 
