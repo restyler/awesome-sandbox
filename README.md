@@ -935,6 +935,13 @@ Finally, consider whether you need a tool tailored for a specific domain or a mo
   * **Recommended:** **microsandbox** is a powerful, general-purpose secure execution engine.  
     **Coder** and **Gitpod** are leading general-purpose Cloud Development Environments. **Apple Containerization** is the general-purpose choice for VM-backed containers on macOS specifically.
 
+### **Independent Live Benchmarks**
+
+For empirical latency, CPU silicon throughput, host-isolation visibility (\`nproc\` / RAM leakage across microVMs vs gVisor vs cgroups), RAM-preserving pause/resume, and LLM-wait idle billing measured live across 9 hosted providers (Cloudflare Sandbox, Vercel Sandbox, Freestyle, Daytona, Modal, InstaBox, Fly.io Sprites, boat.dev, and Prime Intellect):
+
+* **[AI Agent Sandbox Benchmark (GitHub, MIT)](https://github.com/Illyism/ai-agent-sandbox-benchmark):** Raw CSV/JSON dataset, benchmark charts, and reproducible zero-dependency Python probe (\`scripts/probe_cpu_isolation.py\`).
+* **[Best AI Agent Sandboxes in 2026 (Awesome Tools)](https://awesome.tools/blog/best-ai-agent-sandboxes):** Full 15-provider buyer guide, E2B alternatives by workload, and updated provider status notes (including Runloop's November 2026 shutdown).
+
 ## **8\. Contributing**
 
 This is a living document. The field of code sandboxing is evolving rapidly. If you see inaccuracies, have experience with these or other platforms, or want to suggest additions, please open an issue or submit a pull request. Your contributions are welcome!
