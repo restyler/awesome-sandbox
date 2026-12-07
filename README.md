@@ -937,9 +937,9 @@ Finally, consider whether you need a tool tailored for a specific domain or a mo
 
 ### **Independent Live Benchmarks**
 
-For empirical latency, CPU silicon throughput, host-isolation visibility (\`nproc\` / RAM leakage across microVMs vs gVisor vs cgroups), RAM-preserving pause/resume, and LLM-wait idle billing measured live across 9 hosted providers (Cloudflare Sandbox, Vercel Sandbox, Freestyle, Daytona, Modal, InstaBox, Fly.io Sprites, boat.dev, and Prime Intellect):
+For empirical latency, CPU silicon throughput, host-isolation visibility (`nproc` / RAM leakage across microVMs vs gVisor vs cgroups), RAM-preserving pause/resume, and LLM-wait idle billing measured live across 9 hosted providers (Cloudflare Sandbox, Vercel Sandbox, Freestyle, Daytona, Modal, InstaBox, Fly.io Sprites, boat.dev, and Prime Intellect):
 
-* **[AI Agent Sandbox Benchmark (GitHub, MIT)](https://github.com/Illyism/ai-agent-sandbox-benchmark):** Raw CSV/JSON dataset, benchmark charts, and reproducible zero-dependency Python probe (\`scripts/probe_cpu_isolation.py\`).
+* **[AI Agent Sandbox Benchmark (GitHub, MIT)](https://github.com/Illyism/ai-agent-sandbox-benchmark):** Raw CSV/JSON dataset, benchmark charts, and reproducible zero-dependency Python probe (`scripts/probe_cpu_isolation.py`).
 * **[Best AI Agent Sandboxes in 2026 (Awesome Tools)](https://awesome.tools/blog/best-ai-agent-sandboxes):** Full 15-provider buyer guide, E2B alternatives by workload, and updated provider status notes (including Runloop's November 2026 shutdown).
 
 ## **8\. Contributing**
