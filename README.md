@@ -15,7 +15,7 @@ This document provides a comprehensive, curated list and analysis of modern code
   - [**OS-native process sandboxing:**](#25-os-native-process-sandboxing-no-container-no-vm) [bubblewrap](#bubblewrap) · [Seatbelt](#macos-seatbelt) · [Landlock](#landlock)
 - [3. Feature Matrix](#3-feature-matrix-at-a-glance-comparison) · [**By host OS: macOS, Linux, Windows**](#31-by-host-os-macos-linux-windows)
 - [4. Platform Profiles](#4-in-depth-platform-profiles)
-  - **Cloud / SaaS:** [e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Daytona](#42-daytona-secure--elastic-infrastructure-for-ai-code) · [Replit](#45-replit-collaborative-browser-based-development) · [Cloudflare Workers](#46-cloudflare-workers-edge-computing-with-v8-isolates) · [Fly.io](#47-flyio-modern-application-hosting-with-microvms) · [Vercel Sandbox](#412-vercel-sandbox-firecracker-microvms-for-agent-workloads) · [AWS AgentCore](#413-aws-bedrock-agentcore-managed-agent-runtime--code-interpreter) · [Koyeb](#416-koyeb-sandboxes-bare-metal-microvms-for-ai-agents) · [Deno Sandbox](#419-deno-sandbox-firecracker-microvms-on-deno-deploy) · [Cloudflare Sandbox](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker)
+  - **Cloud / SaaS:** [e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Daytona](#42-daytona-secure--elastic-infrastructure-for-ai-code) · [Replit](#45-replit-collaborative-browser-based-development) · [Cloudflare Workers](#46-cloudflare-workers-edge-computing-with-v8-isolates) · [Fly.io](#47-flyio-modern-application-hosting-with-microvms) · [Vercel Sandbox](#412-vercel-sandbox-firecracker-microvms-for-agent-workloads) · [AWS AgentCore](#413-aws-bedrock-agentcore-managed-agent-runtime--code-interpreter) · [Koyeb](#416-koyeb-sandboxes-bare-metal-microvms-for-ai-agents) · [Deno Sandbox](#419-deno-sandbox-firecracker-microvms-on-deno-deploy) · [Cloudflare Sandbox](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker) · [InstaBox](#425-instabox-firecracker-microvms-for-linux-macos-gpu-and-android)
   - **Self-hosted on servers:** [microsandbox](#43-microsandbox-self-hosted-microvms-for-untrusted-code) · [Kata Containers](#48-kata-containers-secure-container-runtime) · [llm-sandbox](#410-llm-sandbox-a-self-hosted-library-for-llm-generated-code) · [Kubernetes Agent Sandbox](#421-kubernetes-agent-sandbox-declarative-sandboxes-on-your-own-cluster)
   - **On your own machine:** [Docker Sandboxes](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) · [Apple Containerization](#414-apple-containerization-vm-backed-containers-for-macos) · [NVIDIA OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) · [Brig](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) · [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows)
   - **Other:** [WebContainers](#44-webcontainers-browser-native-development-runtime) · [Other platforms & CDEs](#49-other-notable-platforms--cloud-development-environments-cdes)
@@ -303,6 +303,7 @@ The following table provides a high-level, comparative overview of the leading c
 | [**srt** ↓](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) | OS-native (Seatbelt on macOS, bubblewrap on Linux) | Oct 2025 | 7.3k+ | Apache-2.0 | Yes (Only) | No | Writes allow-listed, reads deny-listed | Denied by default, per-domain allowlist via host proxies | Short & Long-Running (local processes) |
 | [**Cloudflare Sandbox SDK** ↓](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker) | Linux VMs (Cloudflare Containers) owned by Durable Objects | Jun 2025 (beta), Oct 2026 (SDK v1.0) | 1.1k+ (SDK) | Apache-2.0 (SDK) / Proprietary (platform) | No | Yes | Persistent per sandbox; R2 backups, S3 mounts | On or off per sandbox, egress decided by the Worker | Short & Long-Running |
 | [**Microsoft MXC** ↓](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows) | OS-native backends (ProcessContainer, Windows Sandbox, WSLC, bubblewrap, Seatbelt) | Feb 2026 (repo), Jun 2026 (preview at Build) | 3.2k+ | MIT | Yes (Only) | No | Read-only / read-write / denied path lists | Outbound controls via proxy; host filtering depends on backend | Short & Long-Running |
+| [**InstaBox** ↓](#425-instabox-firecracker-microvms-for-linux-macos-gpu-and-android) | Firecracker (MicroVM) + dedicated Apple Silicon (macOS) | 2026 | N/A | Proprietary | No | Yes | Persistent (snapshots, live fork, auto-pause on Linux) | Full + outbound secrets proxy | Short & Long-Running |
 
 ### **3.1. By Host OS: macOS, Linux, Windows**
 
@@ -765,6 +766,22 @@ While the platforms above are specialized sandboxing runtimes, the broader categ
   * **Workload Suitability:** One-shot create-and-run calls or persistent containers with a full lifecycle (provision, start, execute, stop, deprovision).
 * **Adoption:** GitHub Copilot CLI uses MXC process isolation; NVIDIA brought [OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) to Windows on top of it, and OpenClaw runs on Windows through it.
 * **Unique Value Proposition:** An OS vendor's own containment API for agents, with a learning mode that records what a trusted tool actually touches and turns it into a policy. Note that eligible Windows builds send required diagnostic data to Microsoft.
+
+### **4.25. InstaBox: Firecracker MicroVMs for Linux, macOS, GPU, and Android**
+
+* **Overview:** InstaBox is a managed cloud computer platform and SDK for AI agents and CI workloads, exposing Linux, macOS, NVIDIA GPUs, and Android 14 through one CLI, HTTP API, Python SDK, and MCP server.
+* **Built on:** [Firecracker](#firecracker) microVMs (Debian 13 default) for Linux, GPU, and Android; dedicated Apple Silicon hosts for macOS.
+* **Website:** [instabox.sh](https://instabox.sh) ([Docs](https://instabox.sh/docs), [Pricing](https://instabox.sh/docs/account/pricing), [llms.txt](https://instabox.sh/llms.txt))
+* **Launch Date:** 2026.
+* **License:** Proprietary managed platform.
+* **Hosting:**
+  * **SaaS:** Yes, exclusively.
+  * **Self-Hosted:** No.
+* **Underlying Technology:** Hardware-isolated **Firecracker microVMs** for Linux, GPU, and Android 14 (x86_64 with `adb`, no Google Play), alongside dedicated Apple Silicon hosts running macOS 26 Tahoe (16 GiB RAM, 128 GiB disk) for macOS sandboxes and GitHub Actions runners. No Windows support.
+* **Capabilities:**
+  * **Filesystem Access:** Persistent disk with snapshots and live fork on Linux; RAM-preserving auto-pause and wake-on-use over HTTP/SSH on Linux (disk-only billing while paused). macOS sandboxes support snapshots and stop/start keeping disk.
+  * **Network Access:** Full outbound access with an outbound secrets proxy that keeps credentials out of guest memory and environment variables, following the credential-injection-proxy pattern in [Section 5](#5-credential-injection-proxies-keeping-secrets-out-of-sandboxed-code).
+  * **Workload Suitability:** Short-running and long-running stateful sessions. Free tier includes 1 Linux machine (4 vCPU / 8 GiB, 20 GiB disk); Pro is $20/mo with $20 usage credit. Usage rates are $0.004/vCPU-hr + $0.00225/GiB-hr ($0.034/hr for 4 vCPU / 8 GiB Linux), $0.50/hr for dedicated macOS sandboxes ($12 24h minimum), $0.04/min for macOS GitHub Actions runners (no 24h minimum), and per-second NVIDIA GPUs from T4 ($0.49/hr) and RTX 5090 ($0.99/hr) to H100 PCIe ($3.00/hr).
 
 ## **5\. Credential Injection Proxies: Keeping Secrets Out of Sandboxed Code**
 
