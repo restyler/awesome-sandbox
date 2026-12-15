@@ -782,7 +782,7 @@ While the platforms above are specialized sandboxing runtimes, the broader categ
   * **Filesystem Access:** Persistent for the life of the machine. A machine runs until its timeout (300 s by default, adjustable) and is then deleted, or, with auto-pause, pauses at the deadline instead. Pause/resume keeps disk, memory and running processes; snapshots capture all three, and new machines can be restored or forked from them.
   * **Network Access:** Outbound internet access. Ports are reachable through authenticated preview URLs, and machines accept SSH.
   * **Workload Suitability:** **Short and long-running.** Idle CPU is free; busy CPU is billed at $0.0045 per vCPU-hour, configured memory at $0.0035 per GiB-hour while running, and kept storage at $0.06 per GiB-month ([pricing](https://bead.run/pricing)).
-  * **E2B compatibility:** The Code Interpreter SDK's `runCode` (Jupyter) and E2B's template builder are not supported ([details](https://docs.bead.run/e2b-compatibility)).
+  * **E2B compatibility:** The E2B Code Interpreter SDK supports `runCode` (Python `run_code`) on `code-interpreter-v1` for Python, JavaScript, R, Bash, and Java. E2B's template builder remains unavailable ([details](https://docs.bead.run/e2b-compatibility)).
 
 ## **5\. Credential Injection Proxies: Keeping Secrets Out of Sandboxed Code**
 
