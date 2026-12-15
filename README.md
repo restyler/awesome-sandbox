@@ -15,7 +15,7 @@ This document provides a comprehensive, curated list and analysis of modern code
   - [**OS-native process sandboxing:**](#25-os-native-process-sandboxing-no-container-no-vm) [bubblewrap](#bubblewrap) · [Seatbelt](#macos-seatbelt) · [Landlock](#landlock)
 - [3. Feature Matrix](#3-feature-matrix-at-a-glance-comparison) · [**By host OS: macOS, Linux, Windows**](#31-by-host-os-macos-linux-windows)
 - [4. Platform Profiles](#4-in-depth-platform-profiles)
-  - **Cloud / SaaS:** [e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Daytona](#42-daytona-secure--elastic-infrastructure-for-ai-code) · [Replit](#45-replit-collaborative-browser-based-development) · [Cloudflare Workers](#46-cloudflare-workers-edge-computing-with-v8-isolates) · [Fly.io](#47-flyio-modern-application-hosting-with-microvms) · [Vercel Sandbox](#412-vercel-sandbox-firecracker-microvms-for-agent-workloads) · [AWS AgentCore](#413-aws-bedrock-agentcore-managed-agent-runtime--code-interpreter) · [Koyeb](#416-koyeb-sandboxes-bare-metal-microvms-for-ai-agents) · [Deno Sandbox](#419-deno-sandbox-firecracker-microvms-on-deno-deploy) · [Cloudflare Sandbox](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker)
+  - **Cloud / SaaS:** [e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Daytona](#42-daytona-secure--elastic-infrastructure-for-ai-code) · [Replit](#45-replit-collaborative-browser-based-development) · [Cloudflare Workers](#46-cloudflare-workers-edge-computing-with-v8-isolates) · [Fly.io](#47-flyio-modern-application-hosting-with-microvms) · [Vercel Sandbox](#412-vercel-sandbox-firecracker-microvms-for-agent-workloads) · [AWS AgentCore](#413-aws-bedrock-agentcore-managed-agent-runtime--code-interpreter) · [Koyeb](#416-koyeb-sandboxes-bare-metal-microvms-for-ai-agents) · [Deno Sandbox](#419-deno-sandbox-firecracker-microvms-on-deno-deploy) · [Cloudflare Sandbox](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker) · [bead](#425-bead-linux-microvms-for-ai-agents-with-an-e2b-compatible-api)
   - **Self-hosted on servers:** [microsandbox](#43-microsandbox-self-hosted-microvms-for-untrusted-code) · [Kata Containers](#48-kata-containers-secure-container-runtime) · [llm-sandbox](#410-llm-sandbox-a-self-hosted-library-for-llm-generated-code) · [Kubernetes Agent Sandbox](#421-kubernetes-agent-sandbox-declarative-sandboxes-on-your-own-cluster)
   - **On your own machine:** [Docker Sandboxes](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) · [Apple Containerization](#414-apple-containerization-vm-backed-containers-for-macos) · [NVIDIA OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) · [Brig](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) · [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows)
   - **Other:** [WebContainers](#44-webcontainers-browser-native-development-runtime) · [Other platforms & CDEs](#49-other-notable-platforms--cloud-development-environments-cdes)
@@ -303,6 +303,7 @@ The following table provides a high-level, comparative overview of the leading c
 | [**srt** ↓](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) | OS-native (Seatbelt on macOS, bubblewrap on Linux) | Oct 2025 | 7.3k+ | Apache-2.0 | Yes (Only) | No | Writes allow-listed, reads deny-listed | Denied by default, per-domain allowlist via host proxies | Short & Long-Running (local processes) |
 | [**Cloudflare Sandbox SDK** ↓](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker) | Linux VMs (Cloudflare Containers) owned by Durable Objects | Jun 2025 (beta), Oct 2026 (SDK v1.0) | 1.1k+ (SDK) | Apache-2.0 (SDK) / Proprietary (platform) | No | Yes | Persistent per sandbox; R2 backups, S3 mounts | On or off per sandbox, egress decided by the Worker | Short & Long-Running |
 | [**Microsoft MXC** ↓](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows) | OS-native backends (ProcessContainer, Windows Sandbox, WSLC, bubblewrap, Seatbelt) | Feb 2026 (repo), Jun 2026 (preview at Build) | 3.2k+ | MIT | Yes (Only) | No | Read-only / read-write / denied path lists | Outbound controls via proxy; host filtering depends on backend | Short & Long-Running |
+| [**bead** ↓](#425-bead-linux-microvms-for-ai-agents-with-an-e2b-compatible-api) | Linux microVMs (own kernel per machine) | N/A | N/A (works with the open-source E2B SDKs) | Proprietary | No | Yes | Persistent across pause/resume; snapshots and forks | Outbound internet; ports via authenticated preview URLs; SSH | Short & Long-Running |
 
 ### **3.1. By Host OS: macOS, Linux, Windows**
 
@@ -765,6 +766,23 @@ While the platforms above are specialized sandboxing runtimes, the broader categ
   * **Workload Suitability:** One-shot create-and-run calls or persistent containers with a full lifecycle (provision, start, execute, stop, deprovision).
 * **Adoption:** GitHub Copilot CLI uses MXC process isolation; NVIDIA brought [OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) to Windows on top of it, and OpenClaw runs on Windows through it.
 * **Unique Value Proposition:** An OS vendor's own containment API for agents, with a learning mode that records what a trusted tool actually touches and turns it into a policy. Note that eligible Windows builds send required diagnostic data to Microsoft.
+
+### **4.25. bead: Linux MicroVMs for AI Agents with an E2B-Compatible API**
+
+* **Overview:** bead runs cloud Linux microVMs for AI agents, with an E2B-compatible API, snapshots, forks and pause/resume. Agents and developers drive the machines through the open-source E2B SDKs (set `E2B_DOMAIN=bead.run`), the `bead` CLI, an HTTP API, or bead-mcp, a local stdio MCP server installed with the CLI. Beyond single machines, it offers cloud worktrees, detached coding-agent runs, swarms of machines and GitHub Actions runners.
+* **Built on:** Linux microVMs (proprietary stack)
+* **GitHub:** N/A (proprietary; works with the open-source E2B SDKs, `e2b` on npm and PyPI)
+* **Website:** [bead.run](https://bead.run), [docs.bead.run](https://docs.bead.run)
+* **License:** **Proprietary** hosted service, paid from prepaid credit with no plans or subscriptions.
+* **Hosting:**
+  * **SaaS:** Yes, exclusively.
+  * **Self-Hosted:** No.
+* **Underlying Technology:** Each machine is a Linux microVM with its own kernel, in five sizes from xs (1 vCPU, 2 GiB RAM, 20 GiB disk) to xlarge (16 vCPU, 32 GiB RAM, 160 GiB disk). Machines start from the built-in `base` template (Debian with git, Node.js and Python) or from a custom template built from a public container image or a captured machine. Nested KVM lets a machine run Linux VMs of its own.
+* **Capabilities:**
+  * **Filesystem Access:** Persistent for the life of the machine. A machine runs until its timeout (300 s by default, adjustable) and is then deleted, or, with auto-pause, pauses at the deadline instead. Pause/resume keeps disk, memory and running processes; snapshots capture all three, and new machines can be restored or forked from them.
+  * **Network Access:** Outbound internet access. Ports are reachable through authenticated preview URLs, and machines accept SSH.
+  * **Workload Suitability:** **Short and long-running.** Idle CPU is free; busy CPU is billed at $0.0045 per vCPU-hour, configured memory at $0.0035 per GiB-hour while running, and kept storage at $0.06 per GiB-month ([pricing](https://bead.run/pricing)).
+  * **E2B compatibility:** The E2B Code Interpreter SDK supports `runCode` (Python `run_code`) on `code-interpreter-v1` for Python, JavaScript, R, Bash, and Java. E2B's template builder remains unavailable ([details](https://docs.bead.run/e2b-compatibility)).
 
 ## **5\. Credential Injection Proxies: Keeping Secrets Out of Sandboxed Code**
 
