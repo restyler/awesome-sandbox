@@ -165,6 +165,7 @@ This is the most lightweight form of sandboxing, where isolation is enforced by 
   - **Wasmtime** - server-side WASM runtime
   - **Docker+WASM** - Docker Desktop now supports WASM containers
   - **Kubernetes** - supports WASM workloads through various runtimes
+  - [**aw**](https://github.com/prettysmartdev/aw) - agent harness where each part (loop, model client, tools, gates) is a WASI 0.3 component with deny-by-default file, network and env access
 
 #### **V8 Isolates**
 
