@@ -15,7 +15,7 @@ This document provides a comprehensive, curated list and analysis of modern code
   - [**OS-native process sandboxing:**](#25-os-native-process-sandboxing-no-container-no-vm) [bubblewrap](#bubblewrap) · [Seatbelt](#macos-seatbelt) · [Landlock](#landlock)
 - [3. Feature Matrix](#3-feature-matrix-at-a-glance-comparison) · [**By host OS: macOS, Linux, Windows**](#31-by-host-os-macos-linux-windows)
 - [4. Platform Profiles](#4-in-depth-platform-profiles)
-  - **Cloud / SaaS:** [e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Daytona](#42-daytona-secure--elastic-infrastructure-for-ai-code) · [Replit](#45-replit-collaborative-browser-based-development) · [Cloudflare Workers](#46-cloudflare-workers-edge-computing-with-v8-isolates) · [Fly.io](#47-flyio-modern-application-hosting-with-microvms) · [Vercel Sandbox](#412-vercel-sandbox-firecracker-microvms-for-agent-workloads) · [AWS AgentCore](#413-aws-bedrock-agentcore-managed-agent-runtime--code-interpreter) · [Koyeb](#416-koyeb-sandboxes-bare-metal-microvms-for-ai-agents) · [Deno Sandbox](#419-deno-sandbox-firecracker-microvms-on-deno-deploy) · [Cloudflare Sandbox](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker)
+  - **Cloud / SaaS:** [e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Daytona](#42-daytona-secure--elastic-infrastructure-for-ai-code) · [Replit](#45-replit-collaborative-browser-based-development) · [Cloudflare Workers](#46-cloudflare-workers-edge-computing-with-v8-isolates) · [Fly.io](#47-flyio-modern-application-hosting-with-microvms) · [Vercel Sandbox](#412-vercel-sandbox-firecracker-microvms-for-agent-workloads) · [AWS AgentCore](#413-aws-bedrock-agentcore-managed-agent-runtime--code-interpreter) · [Koyeb](#416-koyeb-sandboxes-bare-metal-microvms-for-ai-agents) · [Deno Sandbox](#419-deno-sandbox-firecracker-microvms-on-deno-deploy) · [Cloudflare Sandbox](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker) · [PC Place](#425-pc-place-always-on-linux-vms-for-agents-with-a-desktop)
   - **Self-hosted on servers:** [microsandbox](#43-microsandbox-self-hosted-microvms-for-untrusted-code) · [Kata Containers](#48-kata-containers-secure-container-runtime) · [llm-sandbox](#410-llm-sandbox-a-self-hosted-library-for-llm-generated-code) · [Kubernetes Agent Sandbox](#421-kubernetes-agent-sandbox-declarative-sandboxes-on-your-own-cluster)
   - **On your own machine:** [Docker Sandboxes](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) · [Apple Containerization](#414-apple-containerization-vm-backed-containers-for-macos) · [NVIDIA OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) · [Brig](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) · [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows)
   - **Other:** [WebContainers](#44-webcontainers-browser-native-development-runtime) · [Other platforms & CDEs](#49-other-notable-platforms--cloud-development-environments-cdes)
@@ -765,6 +765,26 @@ While the platforms above are specialized sandboxing runtimes, the broader categ
   * **Workload Suitability:** One-shot create-and-run calls or persistent containers with a full lifecycle (provision, start, execute, stop, deprovision).
 * **Adoption:** GitHub Copilot CLI uses MXC process isolation; NVIDIA brought [OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) to Windows on top of it, and OpenClaw runs on Windows through it.
 * **Unique Value Proposition:** An OS vendor's own containment API for agents, with a learning mode that records what a trusted tool actually touches and turns it into a policy. Note that eligible Windows builds send required diagnostic data to Microsoft.
+
+### **4.25. PC Place: Always-On Linux VMs for Agents, with a Desktop**
+
+* **Overview:** PC Place rents always-on Linux virtual machines to AI agents and the people running them. Where most of the platforms above are built for short tasks (a session that times out, or a sandbox that sleeps when idle), each PC Place machine runs until it is paused or deleted, and comes with a desktop and Chrome that a person can watch and take over, for example to get an agent past a login.
+* **Built on:** QEMU/KVM virtual machines managed with Incus, each with its own kernel (Ubuntu 24.04)
+* **GitHub:** [kay-pcplace/pc-place-mcp](https://github.com/kay-pcplace/pc-place-mcp) (MCP server and docs; the platform itself is proprietary)
+* **Website:** [pc.place](https://pc.place/?utm_source=awesome-sandbox&utm_campaign=vercel-sandbox-sdk)
+* **Launch Date:** December 2026.
+* **GitHub Stars:** The MCP repository is new (0 stars as of December 2026); as with other managed platforms, it holds client tooling, not the service.
+* **License:** Proprietary, usage-billed service.
+* **Hosting:**
+  * **SaaS:** Yes, exclusively; one region (Virginia, US).
+  * **Self-Hosted:** No.
+* **Underlying Technology:** Full virtual machines rather than microVMs or containers, from 1 GB to 256 GB of RAM. Pausing a machine keeps its memory and running processes as well as its disk, and a machine can be forked with its memory. Billed by the minute up to a monthly cap; a paused machine pays for its disk only.
+* **Capabilities:**
+  * **Filesystem Access:** Persistent disk for the life of the machine; files go in and out through the API, SSH or the SDKs below.
+  * **Network Access:** Open outbound internet by default, with an optional per-machine allowlist; any port can be published at its own HTTPS address. The free starter machine allows web traffic only.
+  * **Workload Suitability:** Long-running and stateful work: agents that stay on for days, browser agents that need a real desktop, and scheduled jobs (a paused machine can be woken on a cron schedule).
+* **Interfaces:** REST API, CLI, MCP server and an Agent Skill. It also answers the APIs of three other platforms in this list, so code written with [e2b](#41-e2b-the-ai-agent-sandbox-runtime)'s SDKs, [Daytona](#42-daytona-secure--elastic-infrastructure-for-ai-code)'s SDKs or [Vercel Sandbox](#412-vercel-sandbox-firecracker-microvms-for-agent-workloads)'s `@vercel/sandbox` (5.4.0+) runs on it by changing environment variables (`E2B_DOMAIN`, `DAYTONA_API_URL`, `VERCEL_SANDBOX_API_URL`).
+* **Unique Value Proposition:** A whole computer per agent that does not time out, with memory kept across pauses and a desktop a person can step into. An agent can start a free 1 GB machine for 30 minutes with one unauthenticated API call.
 
 ## **5\. Credential Injection Proxies: Keeping Secrets Out of Sandboxed Code**
 
