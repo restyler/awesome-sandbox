@@ -271,6 +271,17 @@ Landlock is a Linux security module, merged in kernel 5.13 (2021), that lets an 
 * **Advantages:** No root, no namespaces, no setup cost, and restrictions can be stacked. A natural fit for a tool that wants to sandbox the commands it spawns, often combined with seccomp.
 * **Limitations:** Coverage grows with each kernel ABI version, so what can be restricted depends on the host kernel; network rules are port-based, not domain-based.
 
+#### **WinBelt (Windows AppContainer)**
+
+* **GitHub:** [LexianLix/WinBelt](https://github.com/LexianLix/WinBelt)
+
+WinBelt is a native Rust runtime for AI coding agents on Windows. It runs agent commands inside a Windows AppContainer, the kernel-enforced, least-privilege container Windows itself uses for packaged apps, so a sandboxed process only gets the filesystem and capability access it is explicitly granted — without a container runtime or a VM. It also provides Unix-style commands and an MCP server for agent tooling.
+
+* **Mechanism:** Isolation is enforced by the Windows kernel through AppContainer profiles and restricted access tokens; the workspace can be snapshotted before a run and rolled back afterwards.
+* **Advantages:** Windows-native isolation with no WSL2, container runtime, or hypervisor to install; snapshot rollback makes agent file changes reversible.
+* **Limitations:** Windows only, and the host kernel is shared, so this is not VM-level isolation.
+* **License:** MIT.
+
 ## **3\. Feature Matrix: At-a-Glance Comparison**
 
 The following table provides a high-level, comparative overview of the leading code sandboxing solutions, allowing for a quick assessment of their core attributes and positioning.
