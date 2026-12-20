@@ -17,7 +17,7 @@ This document provides a comprehensive, curated list and analysis of modern code
 - [4. Platform Profiles](#4-in-depth-platform-profiles)
   - **Cloud / SaaS:** [e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Daytona](#42-daytona-secure--elastic-infrastructure-for-ai-code) · [Replit](#45-replit-collaborative-browser-based-development) · [Cloudflare Workers](#46-cloudflare-workers-edge-computing-with-v8-isolates) · [Fly.io](#47-flyio-modern-application-hosting-with-microvms) · [Vercel Sandbox](#412-vercel-sandbox-firecracker-microvms-for-agent-workloads) · [AWS AgentCore](#413-aws-bedrock-agentcore-managed-agent-runtime--code-interpreter) · [Koyeb](#416-koyeb-sandboxes-bare-metal-microvms-for-ai-agents) · [Deno Sandbox](#419-deno-sandbox-firecracker-microvms-on-deno-deploy) · [Cloudflare Sandbox](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker)
   - **Self-hosted on servers:** [microsandbox](#43-microsandbox-self-hosted-microvms-for-untrusted-code) · [Kata Containers](#48-kata-containers-secure-container-runtime) · [llm-sandbox](#410-llm-sandbox-a-self-hosted-library-for-llm-generated-code) · [Kubernetes Agent Sandbox](#421-kubernetes-agent-sandbox-declarative-sandboxes-on-your-own-cluster)
-  - **On your own machine:** [Docker Sandboxes](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) · [Apple Containerization](#414-apple-containerization-vm-backed-containers-for-macos) · [NVIDIA OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) · [Brig](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) · [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows)
+  - **On your own machine:** [Docker Sandboxes](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) · [Apple Containerization](#414-apple-containerization-vm-backed-containers-for-macos) · [NVIDIA OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) · [Brig](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) · [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows) · [anclav](#425-anclav-isolated-linux-microvm-workspaces-with-fail-closed-networking)
   - **Other:** [WebContainers](#44-webcontainers-browser-native-development-runtime) · [Other platforms & CDEs](#49-other-notable-platforms--cloud-development-environments-cdes)
 - [5. Credential Injection Proxies](#5-credential-injection-proxies-keeping-secrets-out-of-sandboxed-code): [iron-proxy](#51-iron-proxy-an-egress-firewall-for-untrusted-workloads) · [Agent Vault](#52-infisical-agent-vault-a-local-tls-terminating-credential-proxy)
 - [6. Docker vs MicroVM](#6-docker-vs-microvm-for-sandboxing)
@@ -303,6 +303,7 @@ The following table provides a high-level, comparative overview of the leading c
 | [**srt** ↓](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) | OS-native (Seatbelt on macOS, bubblewrap on Linux) | Oct 2025 | 7.3k+ | Apache-2.0 | Yes (Only) | No | Writes allow-listed, reads deny-listed | Denied by default, per-domain allowlist via host proxies | Short & Long-Running (local processes) |
 | [**Cloudflare Sandbox SDK** ↓](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker) | Linux VMs (Cloudflare Containers) owned by Durable Objects | Jun 2025 (beta), Oct 2026 (SDK v1.0) | 1.1k+ (SDK) | Apache-2.0 (SDK) / Proprietary (platform) | No | Yes | Persistent per sandbox; R2 backups, S3 mounts | On or off per sandbox, egress decided by the Worker | Short & Long-Running |
 | [**Microsoft MXC** ↓](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows) | OS-native backends (ProcessContainer, Windows Sandbox, WSLC, bubblewrap, Seatbelt) | Feb 2026 (repo), Jun 2026 (preview at Build) | 3.2k+ | MIT | Yes (Only) | No | Read-only / read-write / denied path lists | Outbound controls via proxy; host filtering depends on backend | Short & Long-Running |
+| [**anclav** ↓](#425-anclav-isolated-linux-microvm-workspaces-with-fail-closed-networking) | MicroVMs (linked libkrun on macOS Apple silicon & Linux KVM; WSL2 + nested KVM on Windows 11) | Dec 2026 | 67 | AGPL-3.0 | Yes (Only) | No | Persistent per profile + BLAKE3 project sync | Fail-closed userspace `smoltcp` (WireGuard / SOCKS5 / HTTP / SSH / Tor / offline) | Short & Long-Running (agent & browser sessions) |
 
 ### **3.1. By Host OS: macOS, Linux, Windows**
 
@@ -314,6 +315,7 @@ Cloud services ([e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Vercel Sandbox](
 | :---- | :---- | :---- | :---- | :---- |
 | [**Docker Sandboxes** ↓](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) | ✅ | ✅ | ✅ | MicroVM per sandbox (Hypervisor.framework / KVM / Windows Hypervisor Platform) |
 | [**microsandbox** ↓](#43-microsandbox-self-hosted-microvms-for-untrusted-code) | ✅ Apple silicon | ✅ KVM | ✅ WHP | libkrun microVMs |
+| [**anclav** ↓](#425-anclav-isolated-linux-microvm-workspaces-with-fail-closed-networking) | ✅ Apple silicon | ✅ KVM | ✅ WSL2 + nested KVM | Linked libkrun microVMs + fail-closed userspace `smoltcp` exit + isolated browser |
 | [**Microsoft MXC** ↓](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows) | ✅ Seatbelt | ✅ bubblewrap, LXC | ✅ ProcessContainer; Windows Sandbox, MicroVM ⚠️ | One policy SDK over each OS's native backends |
 | [**NVIDIA OpenShell** ↓](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) | ✅ Apple silicon | ✅ | ⚠️ WSL2; native through MXC | Policy layer over containers or microVMs |
 | [**srt** ↓](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) | ✅ Seatbelt | ✅ bubblewrap | ⚠️ alpha | OS-native process sandbox + network proxy |
@@ -765,6 +767,26 @@ While the platforms above are specialized sandboxing runtimes, the broader categ
   * **Workload Suitability:** One-shot create-and-run calls or persistent containers with a full lifecycle (provision, start, execute, stop, deprovision).
 * **Adoption:** GitHub Copilot CLI uses MXC process isolation; NVIDIA brought [OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) to Windows on top of it, and OpenClaw runs on Windows through it.
 * **Unique Value Proposition:** An OS vendor's own containment API for agents, with a learning mode that records what a trusted tool actually touches and turns it into a policy. Note that eligible Windows builds send required diagnostic data to Microsoft.
+
+### **4.25. anclav: Isolated Linux MicroVM Workspaces with Fail-Closed Networking**
+
+* **Overview:** Running terminal coding agents directly on a workstation exposes `~/.ssh`, `.env` files, browser cookies, and the host network, while container-level `HTTP_PROXY` variables are easy to bypass and leak on reconnect. anclav is a Rust desktop app and CLI that gives each coding workspace its own Debian 13 microVM, a fail-closed userspace network stack, and an isolated built-in browser routed through the same exit.
+* **Built on:** [libkrun](#libkrun) (direct kernel boot on macOS Apple silicon and Linux KVM); WSL2 + nested KVM on Windows 11; optional Direct VPS over SSH.
+* **GitHub:** [anclav-dev/anclav](https://github.com/anclav-dev/anclav)
+* **Website:** [anclav.sh](https://anclav.sh)
+* **Launch Date:** December 2026 (v0.4.0 added Windows 11 WSL2 + nested KVM and MCP host-tools bridge).
+* **GitHub Stars:** 67 (as of December 2026).
+* **License:** **AGPL-3.0-only**.
+* **Hosting:**
+  * **SaaS:** No.
+  * **Self-Hosted:** Yes, exclusively, on the developer's own machine (or their own remote Linux VPS via Direct VPS).
+* **Underlying Technology:** Rust workspace linking `libkrun` directly for ~0.5s cold starts (~200 MB RAM per profile), a `smoltcp` userspace network stack enforcing per-profile exit routing, bidirectional BLAKE3 vsock file sync, optional AES-256 disk encryption, and a Tauri desktop UI.
+* **Capabilities:**
+  * **Filesystem Access:** Persistent per-profile Debian 13 disk; only explicitly attached project folders sync into the guest via BLAKE3 incremental sync, keeping host home directories and keys isolated.
+  * **Network Access:** Fail-closed by default (offline until an exit is configured). Supports per-profile WireGuard, SOCKS5, HTTP, SSH, Tor, or direct exits enforced in userspace so traffic and DNS cannot fall back to the host network when a tunnel drops.
+  * **Host Tool & Browser Integration:** Includes an isolated built-in browser (Camoufox) sharing the VM exit for OAuth and local previews, plus an approval-gated MCP host-tools bridge for invoking sandboxed host binaries (Xcode, Blender, cargo).
+  * **Workload Suitability:** **Short & Long-Running** interactive sessions for Claude Code, Codex, Antigravity, OpenCode, Gemini CLI, Aider, Goose, or clean Linux workspaces.
+* **Unique Value Proposition:** Combines hardware-isolated `libkrun` microVMs with per-workspace fail-closed tunnel routing and a matching isolated browser in one cross-platform desktop app (macOS, Linux, Windows 11, and Direct VPS).
 
 ## **5\. Credential Injection Proxies: Keeping Secrets Out of Sandboxed Code**
 
