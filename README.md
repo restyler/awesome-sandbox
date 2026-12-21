@@ -15,7 +15,7 @@ This document provides a comprehensive, curated list and analysis of modern code
   - [**OS-native process sandboxing:**](#25-os-native-process-sandboxing-no-container-no-vm) [bubblewrap](#bubblewrap) · [Seatbelt](#macos-seatbelt) · [Landlock](#landlock)
 - [3. Feature Matrix](#3-feature-matrix-at-a-glance-comparison) · [**By host OS: macOS, Linux, Windows**](#31-by-host-os-macos-linux-windows)
 - [4. Platform Profiles](#4-in-depth-platform-profiles)
-  - **Cloud / SaaS:** [e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Daytona](#42-daytona-secure--elastic-infrastructure-for-ai-code) · [Replit](#45-replit-collaborative-browser-based-development) · [Cloudflare Workers](#46-cloudflare-workers-edge-computing-with-v8-isolates) · [Fly.io](#47-flyio-modern-application-hosting-with-microvms) · [Vercel Sandbox](#412-vercel-sandbox-firecracker-microvms-for-agent-workloads) · [AWS AgentCore](#413-aws-bedrock-agentcore-managed-agent-runtime--code-interpreter) · [Koyeb](#416-koyeb-sandboxes-bare-metal-microvms-for-ai-agents) · [Deno Sandbox](#419-deno-sandbox-firecracker-microvms-on-deno-deploy) · [Cloudflare Sandbox](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker)
+  - **Cloud / SaaS:** [e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Daytona](#42-daytona-secure--elastic-infrastructure-for-ai-code) · [Replit](#45-replit-collaborative-browser-based-development) · [Cloudflare Workers](#46-cloudflare-workers-edge-computing-with-v8-isolates) · [Fly.io](#47-flyio-modern-application-hosting-with-microvms) · [Vercel Sandbox](#412-vercel-sandbox-firecracker-microvms-for-agent-workloads) · [AWS AgentCore](#413-aws-bedrock-agentcore-managed-agent-runtime--code-interpreter) · [Koyeb](#416-koyeb-sandboxes-bare-metal-microvms-for-ai-agents) · [Deno Sandbox](#419-deno-sandbox-firecracker-microvms-on-deno-deploy) · [Cloudflare Sandbox](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker) · [StaticBox](#425-staticbox-persistent-cloud-chrome-sandbox-on-a-fixed-residential-ip)
   - **Self-hosted on servers:** [microsandbox](#43-microsandbox-self-hosted-microvms-for-untrusted-code) · [Kata Containers](#48-kata-containers-secure-container-runtime) · [llm-sandbox](#410-llm-sandbox-a-self-hosted-library-for-llm-generated-code) · [Kubernetes Agent Sandbox](#421-kubernetes-agent-sandbox-declarative-sandboxes-on-your-own-cluster)
   - **On your own machine:** [Docker Sandboxes](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) · [Apple Containerization](#414-apple-containerization-vm-backed-containers-for-macos) · [NVIDIA OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) · [Brig](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) · [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows)
   - **Other:** [WebContainers](#44-webcontainers-browser-native-development-runtime) · [Other platforms & CDEs](#49-other-notable-platforms--cloud-development-environments-cdes)
@@ -765,6 +765,24 @@ While the platforms above are specialized sandboxing runtimes, the broader categ
   * **Workload Suitability:** One-shot create-and-run calls or persistent containers with a full lifecycle (provision, start, execute, stop, deprovision).
 * **Adoption:** GitHub Copilot CLI uses MXC process isolation; NVIDIA brought [OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) to Windows on top of it, and OpenClaw runs on Windows through it.
 * **Unique Value Proposition:** An OS vendor's own containment API for agents, with a learning mode that records what a trusted tool actually touches and turns it into a policy. Note that eligible Windows builds send required diagnostic data to Microsoft.
+
+### **4.25. StaticBox: Persistent Cloud Chrome Sandbox on a Fixed Residential IP**
+
+* **Overview:** StaticBox provides a dedicated, always-on real desktop Chrome browser sandbox per user on a fixed US residential IP. Rather than spinning up ephemeral headless instances that lose cookies and trigger bot challenges on every run, StaticBox keeps browser state, open tabs, and authenticated sessions alive across agent runs and allows a human to take over the live browser for SSO, 2FA, or manual verification.
+* **Built on:** Isolated Linux container per user running full desktop Chrome with a dedicated residential IP egress.
+* **GitHub:** [staticbox-co/staticbox](https://github.com/staticbox-co/staticbox) (MIT-licensed MCP manifests, plugins, CI integrations, and agent skills).
+* **Website:** [staticbox.co](https://staticbox.co) ([docs](https://staticbox.co/docs)).
+* **License:** MIT for client integrations, plugins, and skills; commercial hosted service.
+* **Hosting:**
+  * **SaaS:** Yes. Instant 5-minute no-signup guest browser, 7-day free trial without a card, then $5/month flat.
+  * **Self-Hosted:** No.
+* **Underlying Technology:** Managed remote Chrome accessed over Streamable HTTP MCP (`https://staticbox.co/mcp`), read-only staging MCP (`https://staticbox.co/staging/mcp`), and Chrome DevTools Protocol (`wss://staticbox.co/cdp`) compatible with Playwright and Puppeteer.
+* **Capabilities:**
+  * **Session Persistence:** Cookies, localStorage, extensions, and signed-in web sessions persist across runs.
+  * **Network Identity:** Fixed US residential/ISP IP per box, reducing bot-detection blocks compared to datacenter IPs.
+  * **Human-in-the-Loop UI:** Live browser viewer for interactive handoff during login, MFA, or visual QA.
+  * **Workload Suitability:** Long-lived authenticated browser workflows, staging preview checks in CI, and coding-agent verification.
+* **Unique Value Proposition:** Combines browser isolation with persistent per-user state and a fixed residential IP over native MCP and CDP, avoiding the cold-start login friction of disposable headless browser sandboxes.
 
 ## **5\. Credential Injection Proxies: Keeping Secrets Out of Sandboxed Code**
 
