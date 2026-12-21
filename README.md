@@ -17,7 +17,7 @@ This document provides a comprehensive, curated list and analysis of modern code
 - [4. Platform Profiles](#4-in-depth-platform-profiles)
   - **Cloud / SaaS:** [e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Daytona](#42-daytona-secure--elastic-infrastructure-for-ai-code) · [Replit](#45-replit-collaborative-browser-based-development) · [Cloudflare Workers](#46-cloudflare-workers-edge-computing-with-v8-isolates) · [Fly.io](#47-flyio-modern-application-hosting-with-microvms) · [Vercel Sandbox](#412-vercel-sandbox-firecracker-microvms-for-agent-workloads) · [AWS AgentCore](#413-aws-bedrock-agentcore-managed-agent-runtime--code-interpreter) · [Koyeb](#416-koyeb-sandboxes-bare-metal-microvms-for-ai-agents) · [Deno Sandbox](#419-deno-sandbox-firecracker-microvms-on-deno-deploy) · [Cloudflare Sandbox](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker)
   - **Self-hosted on servers:** [microsandbox](#43-microsandbox-self-hosted-microvms-for-untrusted-code) · [Kata Containers](#48-kata-containers-secure-container-runtime) · [llm-sandbox](#410-llm-sandbox-a-self-hosted-library-for-llm-generated-code) · [Kubernetes Agent Sandbox](#421-kubernetes-agent-sandbox-declarative-sandboxes-on-your-own-cluster)
-  - **On your own machine:** [Docker Sandboxes](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) · [Apple Containerization](#414-apple-containerization-vm-backed-containers-for-macos) · [NVIDIA OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) · [Brig](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) · [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows)
+  - **On your own machine:** [Docker Sandboxes](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) · [Apple Containerization](#414-apple-containerization-vm-backed-containers-for-macos) · [NVIDIA OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) · [Brig](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) · [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows) · [BoxLite](#425-boxlite-embeddable-microvms-for-ai-agents-local-or-cloud)
   - **Other:** [WebContainers](#44-webcontainers-browser-native-development-runtime) · [Other platforms & CDEs](#49-other-notable-platforms--cloud-development-environments-cdes)
 - [5. Credential Injection Proxies](#5-credential-injection-proxies-keeping-secrets-out-of-sandboxed-code): [iron-proxy](#51-iron-proxy-an-egress-firewall-for-untrusted-workloads) · [Agent Vault](#52-infisical-agent-vault-a-local-tls-terminating-credential-proxy)
 - [6. Docker vs MicroVM](#6-docker-vs-microvm-for-sandboxing)
@@ -303,6 +303,7 @@ The following table provides a high-level, comparative overview of the leading c
 | [**srt** ↓](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) | OS-native (Seatbelt on macOS, bubblewrap on Linux) | Oct 2025 | 7.3k+ | Apache-2.0 | Yes (Only) | No | Writes allow-listed, reads deny-listed | Denied by default, per-domain allowlist via host proxies | Short & Long-Running (local processes) |
 | [**Cloudflare Sandbox SDK** ↓](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker) | Linux VMs (Cloudflare Containers) owned by Durable Objects | Jun 2025 (beta), Oct 2026 (SDK v1.0) | 1.1k+ (SDK) | Apache-2.0 (SDK) / Proprietary (platform) | No | Yes | Persistent per sandbox; R2 backups, S3 mounts | On or off per sandbox, egress decided by the Worker | Short & Long-Running |
 | [**Microsoft MXC** ↓](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows) | OS-native backends (ProcessContainer, Windows Sandbox, WSLC, bubblewrap, Seatbelt) | Feb 2026 (repo), Jun 2026 (preview at Build) | 3.2k+ | MIT | Yes (Only) | No | Read-only / read-write / denied path lists | Outbound controls via proxy; host filtering depends on backend | Short & Long-Running |
+| [**BoxLite** ↓](#425-boxlite-embeddable-microvms-for-ai-agents-local-or-cloud) | MicroVMs (KVM on Linux, Hypervisor.framework on macOS) | Dec 2025 (open source) | 2.7k+ | Apache-2.0 | Yes | Yes | Persistent (per-box copy-on-write disk) + volume mounts | Full, with egress allow-list | Short & Long-Running |
 
 ### **3.1. By Host OS: macOS, Linux, Windows**
 
@@ -314,6 +315,7 @@ Cloud services ([e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Vercel Sandbox](
 | :---- | :---- | :---- | :---- | :---- |
 | [**Docker Sandboxes** ↓](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) | ✅ | ✅ | ✅ | MicroVM per sandbox (Hypervisor.framework / KVM / Windows Hypervisor Platform) |
 | [**microsandbox** ↓](#43-microsandbox-self-hosted-microvms-for-untrusted-code) | ✅ Apple silicon | ✅ KVM | ✅ WHP | libkrun microVMs |
+| [**BoxLite** ↓](#425-boxlite-embeddable-microvms-for-ai-agents-local-or-cloud) | ✅ Apple silicon | ✅ KVM | ⚠️ WSL2 | MicroVM per box, embedded as a library |
 | [**Microsoft MXC** ↓](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows) | ✅ Seatbelt | ✅ bubblewrap, LXC | ✅ ProcessContainer; Windows Sandbox, MicroVM ⚠️ | One policy SDK over each OS's native backends |
 | [**NVIDIA OpenShell** ↓](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) | ✅ Apple silicon | ✅ | ⚠️ WSL2; native through MXC | Policy layer over containers or microVMs |
 | [**srt** ↓](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) | ✅ Seatbelt | ✅ bubblewrap | ⚠️ alpha | OS-native process sandbox + network proxy |
@@ -765,6 +767,26 @@ While the platforms above are specialized sandboxing runtimes, the broader categ
   * **Workload Suitability:** One-shot create-and-run calls or persistent containers with a full lifecycle (provision, start, execute, stop, deprovision).
 * **Adoption:** GitHub Copilot CLI uses MXC process isolation; NVIDIA brought [OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) to Windows on top of it, and OpenClaw runs on Windows through it.
 * **Unique Value Proposition:** An OS vendor's own containment API for agents, with a learning mode that records what a trusted tool actually touches and turns it into a policy. Note that eligible Windows builds send required diagnostic data to Microsoft.
+
+### **4.25. BoxLite: Embeddable MicroVMs for AI Agents, Local or Cloud**
+
+* **Overview:** BoxLite is a microVM runtime that an application links in as a library rather than a service it talks to. Each "box" runs an OCI image in its own lightweight VM with its own Linux kernel, and keeps its disk across stop and restart, so an agent can come back to the same box on its next turn. The same SDK calls run against a local runtime or against BoxLite's managed cloud.
+* **Built on:** Hardware virtualization through KVM on Linux and Hypervisor.framework on macOS, with the host-side process further confined by seccomp (Linux) or sandbox-exec (macOS).
+* **GitHub:** [boxlite-ai/boxlite](https://github.com/boxlite-ai/boxlite)
+* **Website:** [boxlite.ai](https://boxlite.ai)
+* **Launch Date:** Open source since December 2025.
+* **GitHub Stars:** Approximately 2,700 as of December 2026.
+* **License:** **Apache-2.0**.
+* **Hosting:**
+  * **SaaS:** Yes, BoxLite Cloud, with usage-based pricing.
+  * **Self-Hosted:** Yes, as a library: Python (`boxlite`), Node.js (`@boxlite-ai/boxlite`), Rust (`boxlite`), Go and C SDKs, plus a CLI and a REST API. No daemon or root is required to run boxes locally.
+* **Underlying Technology:** One microVM per box. Images are pulled from any OCI registry and cached; each box gets a QCOW2 disk with copy-on-write.
+* **Requirements:** Apple silicon Mac on macOS 12 or newer (Intel Macs not yet supported); Linux on x86-64 or ARM64 with KVM; Windows through WSL2 with KVM available and the user in the `kvm` group.
+* **Capabilities:**
+  * **Filesystem Access:** A persistent per-box disk, read-only or read-write volume mounts from the host, and file copy in and out.
+  * **Network Access:** Outbound internet by default, with an egress allow-list (`allow_net`), port forwarding and per-box network metrics. Secrets can be injected into a box rather than baked into the image.
+  * **Workload Suitability:** Short commands through async exec with streamed output, PTY sessions and per-command timeouts, or long-running detached boxes. Boxes can be cloned and exported or imported as archives.
+* **Unique Value Proposition:** A VM-isolated sandbox that embeds in a local application the way a library does, and moves between a developer's machine and a hosted cloud without changing the calling code.
 
 ## **5\. Credential Injection Proxies: Keeping Secrets Out of Sandboxed Code**
 
