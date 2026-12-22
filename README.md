@@ -19,7 +19,7 @@ This document provides a comprehensive, curated list and analysis of modern code
   - **Self-hosted on servers:** [microsandbox](#43-microsandbox-self-hosted-microvms-for-untrusted-code) · [Kata Containers](#48-kata-containers-secure-container-runtime) · [llm-sandbox](#410-llm-sandbox-a-self-hosted-library-for-llm-generated-code) · [Kubernetes Agent Sandbox](#421-kubernetes-agent-sandbox-declarative-sandboxes-on-your-own-cluster)
   - **On your own machine:** [Docker Sandboxes](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) · [Apple Containerization](#414-apple-containerization-vm-backed-containers-for-macos) · [NVIDIA OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) · [Brig](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) · [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows)
   - **Other:** [WebContainers](#44-webcontainers-browser-native-development-runtime) · [Other platforms & CDEs](#49-other-notable-platforms--cloud-development-environments-cdes)
-- [5. Credential Injection Proxies](#5-credential-injection-proxies-keeping-secrets-out-of-sandboxed-code): [iron-proxy](#51-iron-proxy-an-egress-firewall-for-untrusted-workloads) · [Agent Vault](#52-infisical-agent-vault-a-local-tls-terminating-credential-proxy)
+- [5. Credential Injection Proxies](#5-credential-injection-proxies-keeping-secrets-out-of-sandboxed-code): [iron-proxy](#51-iron-proxy-an-egress-firewall-for-untrusted-workloads) · [Agent Vault](#52-infisical-agent-vault-a-local-tls-terminating-credential-proxy) · [OneCLI](#53-onecli-a-credential-vault-and-gateway-for-ai-agents)
 - [6. Docker vs MicroVM](#6-docker-vs-microvm-for-sandboxing)
 - [7. Choosing Your Sandbox](#7-choosing-your-sandbox-a-decision-framework)
   - [Axis 1: Security vs. Performance vs. Compatibility](#axis-1-security-vs-performance-vs-compatibility)
@@ -770,7 +770,7 @@ While the platforms above are specialized sandboxing runtimes, the broader categ
 
 A sandbox stops an agent from touching your filesystem or process tree, but it doesn't answer a separate question: how does that agent call an authenticated API without ever holding the actual API key? Several platforms above, [**Docker Sandboxes** ↓](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents), [**Vercel Sandbox** ↓](#412-vercel-sandbox-firecracker-microvms-for-agent-workloads), [**AWS Bedrock AgentCore** ↓](#413-aws-bedrock-agentcore-managed-agent-runtime--code-interpreter), [**nono** ↓](#418-nono-per-tool-call-brokered-sandboxing-for-agents), and [**Deno Sandbox** ↓](#419-deno-sandbox-firecracker-microvms-on-deno-deploy), all answer it the same way: route outbound traffic through a proxy, give the sandboxed code a placeholder token instead of the real credential, and have the proxy swap in the real value only when a request matches an allowed destination. If the sandbox is compromised, whatever it exfiltrates is a token that's worthless outside the proxy.
 
-The two projects below implement that pattern as standalone, general-purpose tools rather than as a feature bundled into one specific sandbox platform, so they can sit in front of any sandbox, container, or CI job you already run.
+The three projects below implement that pattern as standalone, general-purpose tools rather than as a feature bundled into one specific sandbox platform, so they can sit in front of any sandbox, container, or CI job you already run.
 
 ### **5.1. iron-proxy: An Egress Firewall for Untrusted Workloads**
 
@@ -803,6 +803,22 @@ The two projects below implement that pattern as standalone, general-purpose too
   * **Filesystem Access:** Not applicable; it's a network proxy, not a filesystem sandbox.
   * **Network Access:** All HTTPS traffic from the agent passes through the proxy by design (that's the entire mechanism); credential swapping happens per matched request rather than per allowlisted domain.
   * **Workload Suitability:** Built for agent harnesses specifically, with support called out for Claude Code, OpenClaw, Hermes, and custom agents, rather than being a general CI/workload egress tool the way iron-proxy is.
+
+### **5.3. OneCLI: A Credential Vault and Gateway for AI Agents**
+
+* **Overview:** OneCLI keeps credentials in a vault behind a gateway that runs outside the sandbox, as a hosted service or on your own server, so many sandboxes can share one vault. The agent calls an API as it normally would, with no real key; the gateway checks the vault's permissions and any rules, adds the real credential, and logs the call. A call can also be held until a person approves it. It covers MCP calls, CLI tools, curl, and code the agent writes itself, and it can fetch keys from 1Password or Bitwarden at request time. It protects the key, not the use of it: it does not judge a call its permissions allow, and it does not cover traffic that isn't routed through the gateway.
+* **GitHub:** [onecli/onecli](https://github.com/onecli/onecli)
+* **Website:** [onecli.sh](https://onecli.sh)
+* **Launch Date:** Repository history starts **March 2026**.
+* **GitHub Stars:** Approximately 3,700, with commits as recently as this month.
+* **License:** **Apache-2.0**.
+* **Hosting:**
+  * **SaaS:** Yes, SOC 2 Type II, with a free tier of 5,000 requests a month.
+  * **Self-Hosted:** Yes, in one container.
+* **Capabilities:**
+  * **Filesystem Access:** Not applicable; it's a network gateway, not a filesystem sandbox.
+  * **Network Access:** Handles the traffic routed through it. Permissions are set per service and per tool (always allow, needs approval, or never), and separate rules can block, rate-limit, or require a person's approval for a call. Over 100 connectors are built in.
+  * **Workload Suitability:** Built for agents running in sandboxes such as E2B, Daytona, Boat, and Docker, and also used with coding agents on a developer's machine, on servers, and in CI.
 
 ## **6\. Docker vs MicroVM for Sandboxing**
 
