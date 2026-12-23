@@ -17,7 +17,7 @@ This document provides a comprehensive, curated list and analysis of modern code
 - [4. Platform Profiles](#4-in-depth-platform-profiles)
   - **Cloud / SaaS:** [e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Daytona](#42-daytona-secure--elastic-infrastructure-for-ai-code) · [Replit](#45-replit-collaborative-browser-based-development) · [Cloudflare Workers](#46-cloudflare-workers-edge-computing-with-v8-isolates) · [Fly.io](#47-flyio-modern-application-hosting-with-microvms) · [Vercel Sandbox](#412-vercel-sandbox-firecracker-microvms-for-agent-workloads) · [AWS AgentCore](#413-aws-bedrock-agentcore-managed-agent-runtime--code-interpreter) · [Koyeb](#416-koyeb-sandboxes-bare-metal-microvms-for-ai-agents) · [Deno Sandbox](#419-deno-sandbox-firecracker-microvms-on-deno-deploy) · [Cloudflare Sandbox](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker)
   - **Self-hosted on servers:** [microsandbox](#43-microsandbox-self-hosted-microvms-for-untrusted-code) · [Kata Containers](#48-kata-containers-secure-container-runtime) · [llm-sandbox](#410-llm-sandbox-a-self-hosted-library-for-llm-generated-code) · [Kubernetes Agent Sandbox](#421-kubernetes-agent-sandbox-declarative-sandboxes-on-your-own-cluster)
-  - **On your own machine:** [Docker Sandboxes](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) · [Apple Containerization](#414-apple-containerization-vm-backed-containers-for-macos) · [NVIDIA OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) · [Brig](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) · [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows)
+  - **On your own machine:** [Docker Sandboxes](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) · [Apple Containerization](#414-apple-containerization-vm-backed-containers-for-macos) · [NVIDIA OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) · [Brig](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) · [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows) · [VOLENT](#425-volent-sealed-vms-for-ai-agents-with-an-egress-gate-and-signed-run-records)
   - **Other:** [WebContainers](#44-webcontainers-browser-native-development-runtime) · [Other platforms & CDEs](#49-other-notable-platforms--cloud-development-environments-cdes)
 - [5. Credential Injection Proxies](#5-credential-injection-proxies-keeping-secrets-out-of-sandboxed-code): [iron-proxy](#51-iron-proxy-an-egress-firewall-for-untrusted-workloads) · [Agent Vault](#52-infisical-agent-vault-a-local-tls-terminating-credential-proxy)
 - [6. Docker vs MicroVM](#6-docker-vs-microvm-for-sandboxing)
@@ -303,6 +303,7 @@ The following table provides a high-level, comparative overview of the leading c
 | [**srt** ↓](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) | OS-native (Seatbelt on macOS, bubblewrap on Linux) | Oct 2025 | 7.3k+ | Apache-2.0 | Yes (Only) | No | Writes allow-listed, reads deny-listed | Denied by default, per-domain allowlist via host proxies | Short & Long-Running (local processes) |
 | [**Cloudflare Sandbox SDK** ↓](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker) | Linux VMs (Cloudflare Containers) owned by Durable Objects | Jun 2025 (beta), Oct 2026 (SDK v1.0) | 1.1k+ (SDK) | Apache-2.0 (SDK) / Proprietary (platform) | No | Yes | Persistent per sandbox; R2 backups, S3 mounts | On or off per sandbox, egress decided by the Worker | Short & Long-Running |
 | [**Microsoft MXC** ↓](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows) | OS-native backends (ProcessContainer, Windows Sandbox, WSLC, bubblewrap, Seatbelt) | Feb 2026 (repo), Jun 2026 (preview at Build) | 3.2k+ | MIT | Yes (Only) | No | Read-only / read-write / denied path lists | Outbound controls via proxy; host filtering depends on backend | Short & Long-Running |
+| [**VOLENT** ↓](#425-volent-sealed-vms-for-ai-agents-with-an-egress-gate-and-signed-run-records) | Full VM (QEMU; KVM on Linux, emulation on Apple silicon) | Dec 2026 (CLI v0.1.0) | new | MIT (CLI) | Yes | No | Throwaway scratch disk per start | Deny-by-default allowlist | Long-Running agents |
 
 ### **3.1. By Host OS: macOS, Linux, Windows**
 
@@ -319,6 +320,7 @@ Cloud services ([e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Vercel Sandbox](
 | [**srt** ↓](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) | ✅ Seatbelt | ✅ bubblewrap | ⚠️ alpha | OS-native process sandbox + network proxy |
 | [**nono** ↓](#418-nono-per-tool-call-brokered-sandboxing-for-agents) | ✅ | ✅ | ⚠️ WSL2 | OS-native, per tool call |
 | [**Brig** ↓](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) | ✅ Apple silicon | ✅ | — | MicroVM per agent session |
+| [**VOLENT** ↓](#425-volent-sealed-vms-for-ai-agents-with-an-egress-gate-and-signed-run-records) | ✅ Apple silicon (emulated) | ✅ KVM | — | Full VM per machine |
 | [**Apple Containerization** ↓](#414-apple-containerization-vm-backed-containers-for-macos) | ✅ macOS 26, Apple silicon | — | — | Lightweight VM per container |
 | [**Amazing Sandbox** ↓](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) | ✅ Docker or Seatbelt | ✅ Docker or bubblewrap | ✅ Docker | Wrapper over whatever the OS has |
 | [**llm-sandbox** ↓](#410-llm-sandbox-a-self-hosted-library-for-llm-generated-code) | ✅ Docker / Podman | ✅ + bubblewrap, nsjail | ✅ Docker; ⚠️ MXC, WSL2 | Library with pluggable backends |
@@ -765,6 +767,24 @@ While the platforms above are specialized sandboxing runtimes, the broader categ
   * **Workload Suitability:** One-shot create-and-run calls or persistent containers with a full lifecycle (provision, start, execute, stop, deprovision).
 * **Adoption:** GitHub Copilot CLI uses MXC process isolation; NVIDIA brought [OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) to Windows on top of it, and OpenClaw runs on Windows through it.
 * **Unique Value Proposition:** An OS vendor's own containment API for agents, with a learning mode that records what a trusted tool actually touches and turns it into a policy. Note that eligible Windows builds send required diagnostic data to Microsoft.
+
+### **4.25. VOLENT: Sealed VMs for AI Agents with an Egress Gate and Signed Run Records**
+
+* **Overview:** VOLENT runs AI agents in a sealed VM where nothing leaves except to sites you allowed, risky steps wait for a person's OK, and every run ends with a signed record you can verify.
+* **GitHub:** [vinpatel/volent-cli](https://github.com/vinpatel/volent-cli) (the `volent` CLI), [vinpatel/omarchy-volent](https://github.com/vinpatel/omarchy-volent) (Omarchy plugin)
+* **Website:** [volent.dev](https://volent.dev)
+* **Launch Date:** CLI v0.1.0, December 2026.
+* **License:** **MIT** for the CLI and plugin; the VM image is licensed separately.
+* **Hosting:**
+  * **SaaS:** Hosted plans for teams are listed at [volent.dev/pricing](https://volent.dev/pricing/).
+  * **Self-Hosted:** Yes, free on your own machine with no sign-up.
+* **Underlying Technology:** A full Linux VM under QEMU, with KVM on Linux and emulation on Apple silicon Macs. The image has no shell or SSH and a read-only verified root; the CLI checks the image manifest's ed25519 signature and the disk's sha256 before every start.
+* **Built on:** QEMU, with KVM on Linux.
+* **Requirements:** Linux x86_64 with KVM, or an Apple silicon Mac (QEMU is bundled). Install with `curl -fsSL https://github.com/vinpatel/volent-cli/releases/latest/download/install.sh | sh`, then `volent up`.
+* **Capabilities:**
+  * **Filesystem Access:** Each start runs on a throwaway overlay disk that `volent down` deletes.
+  * **Network Access:** Every outbound call passes one deny-by-default gate; anything not on the allowed list is refused inside the VM. The control API is bound to 127.0.0.1 only.
+  * **Workload Suitability:** Long-running agents declared in YAML. Actions listed as needing approval (payments, for example) wait for a person, and each run ends with a signed record that can be verified offline.
 
 ## **5\. Credential Injection Proxies: Keeping Secrets Out of Sandboxed Code**
 
