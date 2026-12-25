@@ -303,7 +303,7 @@ The following table provides a high-level, comparative overview of the leading c
 | [**srt** ↓](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) | OS-native (Seatbelt on macOS, bubblewrap on Linux) | Oct 2025 | 7.3k+ | Apache-2.0 | Yes (Only) | No | Writes allow-listed, reads deny-listed | Denied by default, per-domain allowlist via host proxies | Short & Long-Running (local processes) |
 | [**Cloudflare Sandbox SDK** ↓](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker) | Linux VMs (Cloudflare Containers) owned by Durable Objects | Jun 2025 (beta), Oct 2026 (SDK v1.0) | 1.1k+ (SDK) | Apache-2.0 (SDK) / Proprietary (platform) | No | Yes | Persistent per sandbox; R2 backups, S3 mounts | On or off per sandbox, egress decided by the Worker | Short & Long-Running |
 | [**Microsoft MXC** ↓](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows) | OS-native backends (ProcessContainer, Windows Sandbox, WSLC, bubblewrap, Seatbelt) | Feb 2026 (repo), Jun 2026 (preview at Build) | 3.2k+ | MIT | Yes (Only) | No | Read-only / read-write / denied path lists | Outbound controls via proxy; host filtering depends on backend | Short & Long-Running |
-| [**B3IQ Sandboxes** ↓](#425-b3iq-sandboxes-isolated-linux-microvms-with-vault-credential-injection) | Isolated Linux microVMs | 2026 (early preview) | N/A (managed SaaS) | Proprietary (platform) | No | Yes | Persistent per sandbox with snapshots & fork | Configurable egress allowlists; Vault injects secrets outside the sandbox | Short & Long-Running |
+| [**B3IQ Sandboxes** ↓](#425-b3iq-sandboxes-isolated-linux-microvms-with-vault-credential-injection) | Isolated Linux microVMs | 2026 | N/A (managed SaaS) | Proprietary (platform) | No | Yes | Kept with pause, snapshots & fork | Configurable egress allowlists; Vault injects secrets outside the sandbox | Short & Long-Running |
 
 ### **3.1. By Host OS: macOS, Linux, Windows**
 
@@ -773,13 +773,13 @@ While the platforms above are specialized sandboxing runtimes, the broader categ
 * **Built on:** Dedicated Linux microVMs with kernel-level isolation per sandbox
 * **GitHub:** [b3-fun/b3iq-skills](https://github.com/b3-fun/b3iq-skills) (official Agent Skill and MCP manifest; SDKs on npm as `@b3iq/sdk` and PyPI as `b3iq`)
 * **Website:** [b3iq.org/platform/sandboxes](https://b3iq.org/platform/sandboxes) ([docs](https://docs.b3iq.org/platform/sandboxes))
-* **Launch Date:** Early preview in 2026.
+* **Launch Date:** 2026.
 * **License:** **Proprietary** (managed platform).
 * **Hosting:**
-  * **SaaS:** Yes, managed cloud platform (early preview).
+  * **SaaS:** Yes, managed cloud platform.
   * **Self-Hosted:** No.
 * **Capabilities:**
-  * **Filesystem Access:** Persistent filesystem per sandbox with snapshot, pause, resume, and fork support for branching parallel agent attempts.
+  * **Filesystem Access:** Own filesystem per sandbox, kept with pause and snapshots, plus fork support for branching parallel agent attempts.
   * **Network Access:** Configurable egress policies plus [B3IQ Vault](https://docs.b3iq.org/platform/vault) credential injection, so third-party API keys never sit inside the sandbox environment (see [Section 5](#5-credential-injection-proxies-keeping-secrets-out-of-sandboxed-code)).
   * **Workload Suitability:** **Short and long-running** agent loops, code execution, parallel exploration forks, and scheduled durable routines, accessible via TypeScript (`@b3iq/sdk`), Python (`b3iq`), CLI (`b3iq`), or remote MCP (`https://api.b3iq.org/mcp`).
 * **Unique Value Proposition:** Pairs microVM code sandboxes with egress credential injection (Vault), managed headless browsers, rendering, and remote MCP in one unified agent runtime.
