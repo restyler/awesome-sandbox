@@ -163,9 +163,9 @@ This is the most lightweight form of sandboxing, where isolation is enforced by 
   - **Shopify Scripts** - uses WASM for safe execution of custom scripts
   - **Fastly Compute@Edge** - uses WASM for edge computing
   - **Wasmtime** - server-side WASM runtime
-  - [**CNCF wasmCloud** ↓](#425-cncf-wasmcloud-deny-by-default-webassembly-components-on-your-own-cluster) - runs WASM components as sandboxed workloads on Kubernetes
-  - [**Cosmonic Desktop** ↓](#426-cosmonic-desktop-local-webassembly-sandboxes-for-agents-tools-and-mcp-servers) - runs agents and their tools as separate WASM sandboxes on a developer's machine
-  - [**Cosmonic Control** ↓](#427-cosmonic-control-kubernetes-native-webassembly-with-brokered-credentials) - runs WASM components as Kubernetes workloads, with ingress, policy and credential brokering
+  - [**CNCF wasmCloud** ↓](#425-cncf-wasmcloud-deny-by-default-webassembly-components-on-your-own-cluster) - runs WASM components as sandboxed workloads on Windows, Linux, Mac, or Kubernetes
+  - [**Cosmonic Desktop** ↓](#426-cosmonic-desktop-local-webassembly-sandboxes-for-agents-tools-and-mcp-servers) - runs agents, tools, and applicaitons as isolated WebAssembly sandboxes on a developer's machine
+  - [**Cosmonic Control** ↓](#427-cosmonic-control-kubernetes-native-webassembly-with-brokered-credentials) - run millions of sandboxed agents, tools, and applications as WebAssembly components on Kubernetes, with ingress, policy, and credential brokering
   - **Docker+WASM** - Docker Desktop now supports WASM containers
   - **Kubernetes** - supports WASM workloads through various runtimes
 
@@ -307,8 +307,8 @@ The following table provides a high-level, comparative overview of the leading c
 | [**Cloudflare Sandbox SDK** ↓](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker) | Linux VMs (Cloudflare Containers) owned by Durable Objects | Jun 2025 (beta), Oct 2026 (SDK v1.0) | 1.1k+ (SDK) | Apache-2.0 (SDK) / Proprietary (platform) | No | Yes | Persistent per sandbox; R2 backups, S3 mounts | On or off per sandbox, egress decided by the Worker | Short & Long-Running |
 | [**Microsoft MXC** ↓](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows) | OS-native backends (ProcessContainer, Windows Sandbox, WSLC, bubblewrap, Seatbelt) | Feb 2026 (repo), Jun 2026 (preview at Build) | 3.2k+ | MIT | Yes (Only) | No | Read-only / read-write / denied path lists | Outbound controls via proxy; host filtering depends on backend | Short & Long-Running |
 | [**CNCF wasmCloud** ↓](#425-cncf-wasmcloud-deny-by-default-webassembly-components-on-your-own-cluster) | WebAssembly components (Wasmtime) | Apr 2024 (v1.0), Mar 2026 (v2.0) | 2.5k+ | Apache-2.0 | Yes (Only) | No | None by default; granted per volume | Denied by default, per-host allowlist | Short & Long-Running (WASM components only) |
-| [**Cosmonic Desktop** ↓](#426-cosmonic-desktop-local-webassembly-sandboxes-for-agents-tools-and-mcp-servers) | WebAssembly components (Wasmtime, built with CNCF wasmCloud) | Sep 2026 (beta) | N/A | Proprietary (free for personal use) / Apache-2.0 (Agent SDK) | Yes (Only) | No | None by default; granted per volume | Denied by default, per-host allowlist | Short & Long-Running (WASM components only) |
-| [**Cosmonic Control** ↓](#427-cosmonic-control-kubernetes-native-webassembly-with-brokered-credentials) | WebAssembly components on Kubernetes (Wasmtime, built with CNCF wasmCloud) | Dec 2026 (v1.0) | N/A | Proprietary (free tier) | Yes (Only) | No (runs on any cluster, including managed Kubernetes) | None by default; granted per volume | Denied by default, per-host allowlist; host-brokered credentials | Short & Long-Running (WASM components only) |
+| [**Cosmonic Desktop** ↓](#426-cosmonic-desktop-local-webassembly-sandboxes-for-agents-tools-and-mcp-servers) | WebAssembly components (Wasmtime, built with CNCF wasmCloud) | Sep 2026 | N/A | Proprietary (free for personal use) / Apache-2.0 (Agent SDK) | Yes (Only) | No | None by default; granted per volume | Denied by default, per-host allowlist | Short & Long-Running (Wasm components only) |
+| [**Cosmonic Control** ↓](#427-cosmonic-control-kubernetes-native-webassembly-with-brokered-credentials) | WebAssembly components on Kubernetes (Wasmtime, built with CNCF wasmCloud) | Dec 2026 (v1.0) | N/A | Proprietary (free tier) | Yes (Only) | No (runs on any cluster, including managed Kubernetes) | None by default; granted per volume | Denied by default, per-host allowlist; host-brokered credentials | Short & Long-Running (Wasm components only) |
 
 ### **3.1. By Host OS: macOS, Linux, Windows**
 
@@ -776,7 +776,7 @@ While the platforms above are specialized sandboxing runtimes, the broader categ
 
 ### **4.25. CNCF wasmCloud: Deny-by-Default WebAssembly Components on Your Own Cluster**
 
-* **Overview:** CNCF wasmCloud is an open-source project, at the CNCF's Incubating level, for running WebAssembly components on Kubernetes, in a datacenter or at the edge. A component starts with no files, network or environment access, and the host grants each capability separately. Many components share one host, so it packs more densely than a container per workload. It isn't a Linux environment: there is no shell or `pip install`, and existing binaries don't run unless they are compiled to WebAssembly components.
+* **Overview:** CNCF wasmCloud is an open-source project, at the CNCF's Incubating level, for running WebAssembly components on Kubernetes, in a datacenter or at the edge. A component starts with no files, network or environment access, and the host grants each capability separately. Many components share one host, so it packs more densely than a container per workload; typically applications are measured in kilobytes.
 * **Built on:** [WebAssembly](#webassembly-wasm) components on Wasmtime
 * **GitHub:** [wasmCloud/wasmCloud](https://github.com/wasmCloud/wasmCloud)
 * **Website:** [wasmcloud.com](https://wasmcloud.com/)
@@ -787,38 +787,39 @@ While the platforms above are specialized sandboxing runtimes, the broader categ
   * **SaaS:** No.
   * **Self-Hosted:** Yes, exclusively. A Helm chart installs the operator and hosts on Kubernetes, and the `wash` CLI runs a development host on macOS, Linux and Windows.
 * **Capabilities:**
+  * **System Calls:** None by default. A workload declares both input and output dependencies; workloads are strictly limited.
   * **Filesystem Access:** None by default. A workload can mount an ephemeral volume or a directory the host allows, and sees only the mounted path.
   * **Network Access:** Outbound requests are denied unless the destination is on the workload's `allowedHosts` list. An empty list denies everything.
   * **Credentials:** A secret granted to a workload is delivered to it, as configuration or as an opaque handle from a secrets plugin, and the workload makes the authenticated call itself.
-  * **Workload Suitability:** Functions, HTTP services, plugins and agent tools written in languages that compile to components, such as Rust, Go and TypeScript. Workloads are Kubernetes custom resources that scale with the Horizontal Pod Autoscaler or KEDA.
-* **Security Model:** This is **runtime isolation, not VM isolation**. Workloads on one host are separated only by the WebAssembly runtime, so mutually hostile tenants belong on separate hosts.
+  * **Workload Suitability:** Agents, Applications, Functions, HTTP services, plugins and agent tools written in languages that compile to components, such as Rust, Go and TypeScript. Workloads are Kubernetes custom resources that scale with the Horizontal Pod Autoscaler or KEDA.
+* **Security Model:** This is **runtime isolation, not VM isolation**. Workloads on one host are separated by the WebAssembly runtime, enabling high density and performance.
 * **Adoption:** American Express has described building its internal functions platform on wasmCloud ([WasmCon 2024 keynote](https://wasmcon24.sched.com/event/1qEPW/keynote-faas-platform-engineering-with-wasm-vamsi-sangavarapu-vp-of-engineering-american-express), [write-up](https://thenewstack.io/amexs-faas-uses-webassembly-instead-of-containers/)). Orange and MachineMetrics gave [user talks at Cloud Native Wasm Day 2024](https://wasmcloud.com/blog/wasmio-kubeconeu-preview/).
 * **Guides:** [Quickstart](https://wasmcloud.com/docs/quickstart/), [Kubernetes custom resources](https://wasmcloud.com/docs/kubernetes-operator/crds/).
 * **Unique Value Proposition:** A vendor-neutral, CNCF-governed way to run WebAssembly sandboxes as ordinary Kubernetes workloads.
 
 ### **4.26. Cosmonic Desktop: Local WebAssembly Sandboxes for Agents, Tools and MCP Servers**
 
-* **Overview:** Cosmonic Desktop is a desktop app that runs agents, their tools and MCP servers on a developer's machine as WebAssembly components that start with no files, network or credentials. The agent's harness and each of its tools get separate sandboxes with separate grants. It isn't a Linux environment: there is no shell or `pip install`, and existing binaries don't run unless they are compiled to WebAssembly components.
+* **Overview:** Cosmonic Desktop is a desktop app that runs agents, tools, MCP servers, and applications on a developer's machine as WebAssembly components that start with no files, network or credentials. The agent's harness and each of its tools get separate sandboxes with separate isolated capability grants. An integrated MCP server enables developers to go from prompt to production, building sandboxed applications directly in WebAssembly.
 * **Built on:** [WebAssembly](#webassembly-wasm) components on Wasmtime, built with [CNCF wasmCloud](#425-cncf-wasmcloud-deny-by-default-webassembly-components-on-your-own-cluster)
 * **GitHub:** [cosmonic-labs/agent-sdk](https://github.com/cosmonic-labs/agent-sdk) (the Agent SDK; the app is closed source)
 * **Website:** [cosmonic.com/desktop](https://cosmonic.com/desktop/)
-* **Launch Date:** Public beta since September 2026.
+* **Launch Date:** September 2026.
 * **License:** **Proprietary** (closed source), free for personal use; **Apache-2.0** for the Agent SDK.
 * **Hosting:**
   * **SaaS:** No.
-  * **Self-Hosted:** Yes, exclusively, on the developer's own machine: macOS, Linux and Windows. It needs no account.
+  * **Self-Hosted:** Yes, exclusively, on the developer's own machine: macOS, Linux and Windows. It needs no account. Runs in air gapped environments.
 * **Capabilities:**
   * **Filesystem Access:** None by default. A workload can mount an ephemeral volume or a host directory, read-only or read-write, and sees only the mounted path.
   * **Network Access:** Outbound requests are denied unless the destination is on the workload's allowlist.
   * **Credentials:** Desktop makes the model calls and holds the keys, so a sandboxed agent never receives them. Other secrets are stored as references that the host resolves, not as plain text in the workload's spec.
   * **Workload Suitability:** Agents, MCP servers and generated code written in languages that compile to components, such as Rust, Go and TypeScript. Codex, Pi and Goose can run as sandboxed agents. A natively installed agent such as Claude Code keeps its own permissions; only the code and MCP servers it builds are sandboxed.
-* **Security Model:** This is **runtime isolation, not VM isolation**. Workloads are separated by the WebAssembly runtime, as Cosmonic's [security documentation](https://cosmonic.com/docs/agent-sdk/security-model/) explains.
+* **Security Model:** This is **runtime isolation**. Workloads are separated by the WebAssembly runtime, as Cosmonic's [security documentation](https://cosmonic.com/docs/agent-sdk/security-model/) explains.
 * **Guides:** [Build your first agent](https://cosmonic.com/docs/agent-sdk/build-your-first-agent/), [sandbox an MCP server](https://cosmonic.com/docs/desktop/sandbox-mcp-servers/).
-* **Unique Value Proposition:** Grants are scoped to each tool rather than to one boundary around the whole agent, and the same workload format can move to a Kubernetes cluster.
+* **Unique Value Proposition:** Grants are scoped to each agent, tool, or application rather than to one boundary around the whole agent, and the same workload format can move to a Kubernetes cluster.
 
 ### **4.27. Cosmonic Control: Kubernetes-Native WebAssembly with Brokered Credentials**
 
-* **Overview:** Cosmonic Control is the enterprise distribution of [CNCF wasmCloud](#425-cncf-wasmcloud-deny-by-default-webassembly-components-on-your-own-cluster): a control plane that runs WebAssembly components as ordinary Kubernetes workloads. Components are published as OCI artifacts, described by custom resources, and deployed with Helm, `kubectl` or GitOps. Many sandboxes share one host pod, and each starts with no files, network or credentials. It isn't a Linux environment: there is no shell or `pip install`, and existing container images don't run in it.
+* **Overview:** Cosmonic Control is the enterprise distribution of [CNCF wasmCloud](#425-cncf-wasmcloud-deny-by-default-webassembly-components-on-your-own-cluster): a control plane that runs WebAssembly components as ordinary Kubernetes workloads. Components are published as OCI artifacts, described by custom resources, and deployed with Helm, `kubectl` or GitOps. Many sandboxes share one host pod, and each starts with no files, network or credentials. Integrates directly into existing k8s environments in the cloud, on premise, and air-gapped networks. Runs millions of isolated agents, tools, MCP servers, and applications as deny-by-default sandboxes.
 * **Built on:** [WebAssembly](#webassembly-wasm) components on Wasmtime, built with [CNCF wasmCloud](#425-cncf-wasmcloud-deny-by-default-webassembly-components-on-your-own-cluster)
 * **Website:** [cosmonic.com/control](https://cosmonic.com/control/)
 * **Launch Date:** Version 1.0 shipped in December 2026.
