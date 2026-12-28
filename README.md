@@ -17,7 +17,7 @@ This document provides a comprehensive, curated list and analysis of modern code
 - [4. Platform Profiles](#4-in-depth-platform-profiles)
   - **Cloud / SaaS:** [e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Daytona](#42-daytona-secure--elastic-infrastructure-for-ai-code) · [Replit](#45-replit-collaborative-browser-based-development) · [Cloudflare Workers](#46-cloudflare-workers-edge-computing-with-v8-isolates) · [Fly.io](#47-flyio-modern-application-hosting-with-microvms) · [Vercel Sandbox](#412-vercel-sandbox-firecracker-microvms-for-agent-workloads) · [AWS AgentCore](#413-aws-bedrock-agentcore-managed-agent-runtime--code-interpreter) · [Koyeb](#416-koyeb-sandboxes-bare-metal-microvms-for-ai-agents) · [Deno Sandbox](#419-deno-sandbox-firecracker-microvms-on-deno-deploy) · [Cloudflare Sandbox](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker)
   - **Self-hosted on servers:** [microsandbox](#43-microsandbox-self-hosted-microvms-for-untrusted-code) · [Kata Containers](#48-kata-containers-secure-container-runtime) · [llm-sandbox](#410-llm-sandbox-a-self-hosted-library-for-llm-generated-code) · [Kubernetes Agent Sandbox](#421-kubernetes-agent-sandbox-declarative-sandboxes-on-your-own-cluster)
-  - **On your own machine:** [Docker Sandboxes](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) · [Apple Containerization](#414-apple-containerization-vm-backed-containers-for-macos) · [NVIDIA OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) · [Brig](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) · [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows)
+  - **On your own machine:** [Docker Sandboxes](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) · [Apple Containerization](#414-apple-containerization-vm-backed-containers-for-macos) · [NVIDIA OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) · [Brig](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) · [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows) · [Bromure Agentic Coding](#425-bromure-agentic-coding-linux-vms-for-coding-agents-with-credentials-kept-on-the-host)
   - **Other:** [WebContainers](#44-webcontainers-browser-native-development-runtime) · [Other platforms & CDEs](#49-other-notable-platforms--cloud-development-environments-cdes)
 - [5. Credential Injection Proxies](#5-credential-injection-proxies-keeping-secrets-out-of-sandboxed-code): [iron-proxy](#51-iron-proxy-an-egress-firewall-for-untrusted-workloads) · [Agent Vault](#52-infisical-agent-vault-a-local-tls-terminating-credential-proxy)
 - [6. Docker vs MicroVM](#6-docker-vs-microvm-for-sandboxing)
@@ -303,6 +303,7 @@ The following table provides a high-level, comparative overview of the leading c
 | [**srt** ↓](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) | OS-native (Seatbelt on macOS, bubblewrap on Linux) | Oct 2025 | 7.3k+ | Apache-2.0 | Yes (Only) | No | Writes allow-listed, reads deny-listed | Denied by default, per-domain allowlist via host proxies | Short & Long-Running (local processes) |
 | [**Cloudflare Sandbox SDK** ↓](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker) | Linux VMs (Cloudflare Containers) owned by Durable Objects | Jun 2025 (beta), Oct 2026 (SDK v1.0) | 1.1k+ (SDK) | Apache-2.0 (SDK) / Proprietary (platform) | No | Yes | Persistent per sandbox; R2 backups, S3 mounts | On or off per sandbox, egress decided by the Worker | Short & Long-Running |
 | [**Microsoft MXC** ↓](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows) | OS-native backends (ProcessContainer, Windows Sandbox, WSLC, bubblewrap, Seatbelt) | Feb 2026 (repo), Jun 2026 (preview at Build) | 3.2k+ | MIT | Yes (Only) | No | Read-only / read-write / denied path lists | Outbound controls via proxy; host filtering depends on backend | Short & Long-Running |
+| [**Bromure Agentic Coding** ↓](#425-bromure-agentic-coding-linux-vms-for-coding-agents-with-credentials-kept-on-the-host) | VMs (Virtualization.framework on macOS, Firecracker on Linux) | Apr 2026 | 310+ | MIT | Yes (Only) | No | Persistent | Configurable (allow/deny rules or OpenShell policy) + credential proxy | Long-Running & Stateful |
 
 ### **3.1. By Host OS: macOS, Linux, Windows**
 
@@ -319,6 +320,7 @@ Cloud services ([e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Vercel Sandbox](
 | [**srt** ↓](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) | ✅ Seatbelt | ✅ bubblewrap | ⚠️ alpha | OS-native process sandbox + network proxy |
 | [**nono** ↓](#418-nono-per-tool-call-brokered-sandboxing-for-agents) | ✅ | ✅ | ⚠️ WSL2 | OS-native, per tool call |
 | [**Brig** ↓](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) | ✅ Apple silicon | ✅ | — | MicroVM per agent session |
+| [**Bromure Agentic Coding** ↓](#425-bromure-agentic-coding-linux-vms-for-coding-agents-with-credentials-kept-on-the-host) | ✅ Apple silicon | ✅ server (beta) | — (client only) | Linux VM per machine; credentials swapped on the host |
 | [**Apple Containerization** ↓](#414-apple-containerization-vm-backed-containers-for-macos) | ✅ macOS 26, Apple silicon | — | — | Lightweight VM per container |
 | [**Amazing Sandbox** ↓](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) | ✅ Docker or Seatbelt | ✅ Docker or bubblewrap | ✅ Docker | Wrapper over whatever the OS has |
 | [**llm-sandbox** ↓](#410-llm-sandbox-a-self-hosted-library-for-llm-generated-code) | ✅ Docker / Podman | ✅ + bubblewrap, nsjail | ✅ Docker; ⚠️ MXC, WSL2 | Library with pluggable backends |
@@ -765,6 +767,25 @@ While the platforms above are specialized sandboxing runtimes, the broader categ
   * **Workload Suitability:** One-shot create-and-run calls or persistent containers with a full lifecycle (provision, start, execute, stop, deprovision).
 * **Adoption:** GitHub Copilot CLI uses MXC process isolation; NVIDIA brought [OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) to Windows on top of it, and OpenClaw runs on Windows through it.
 * **Unique Value Proposition:** An OS vendor's own containment API for agents, with a learning mode that records what a trusted tool actually touches and turns it into a policy. Note that eligible Windows builds send required diagnostic data to Microsoft.
+
+### **4.25. Bromure Agentic Coding: Linux VMs for Coding Agents, with Credentials Kept on the Host**
+
+* **Overview:** Bromure Agentic Coding runs AI coding agents, such as Claude Code, Codex, Grok, Kimi Code, and Oh My Pi, in Linux VMs on the developer's Mac or on a Linux server. Each machine is a VM with its own kernel, disk, and network. The agent's traffic leaves through a proxy on the host, which is the only place the stand-in credentials the agent holds become real ones. Agents can hand work to each other: an agent can delegate a job to a new session or send a request to an existing one.
+* **Built on:** Apple Virtualization.framework on macOS; Firecracker microVMs over KVM on Linux
+* **GitHub:** [rderaison/bromure](https://github.com/rderaison/bromure) (the repository also holds Bromure Web Browser, a separate app for disposable browsing sessions)
+* **Website:** [bromure.io/en/agentic-coding](https://bromure.io/en/agentic-coding)
+* **Launch Date:** Launched on April 26, 2026, with v1.0.0. A Linux server, in beta, arrived with v5.6.0 on November 24, 2026.
+* **GitHub Stars:** About 310 on rderaison/bromure as of December 2026, shared with Bromure Web Browser.
+* **License:** **MIT**.
+* **Hosting:**
+  * **SaaS:** No.
+  * **Self-Hosted:** Yes, exclusively: a macOS app, or a headless server on Linux managed from the Bromure client.
+* **Underlying Technology:** On macOS, each machine is a Virtualization.framework VM whose system disk is a copy-on-write clone of a shared, signed Ubuntu 24.04 base image, with a separate private home disk. On a Linux server, each workspace is its own Firecracker microVM. A host-side MITM proxy swaps fake credentials for real ones on the wire, so the real secrets never enter the VM.
+* **Requirements:** An Apple-silicon Mac (M1 or newer) on macOS 14 or later; there is no Intel build. A Linux server running Ubuntu 24.04 or later on x86-64 or ARM64 with KVM.
+* **Capabilities:**
+  * **Filesystem Access:** Persistent: one VM per machine, reused across runs, with its system disk and home disk kept between runs.
+  * **Network Access:** Every connection the VM opens is checked on the host. The default engine, the Bromure Firewall, is an ordered allow/deny rule table whose default for unmatched traffic is Allow or Deny; the OpenShell + Sentry engine denies everything a policy does not allow. API keys and tokens added in Bromure stay on the host, and the VM gets stand-ins.
+  * **Workload Suitability:** **Long-running, stateful** agent sessions, including several agents working on one task.
 
 ## **5\. Credential Injection Proxies: Keeping Secrets Out of Sandboxed Code**
 
