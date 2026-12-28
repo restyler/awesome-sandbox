@@ -17,7 +17,7 @@ This document provides a comprehensive, curated list and analysis of modern code
 - [4. Platform Profiles](#4-in-depth-platform-profiles)
   - **Cloud / SaaS:** [e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Daytona](#42-daytona-secure--elastic-infrastructure-for-ai-code) · [Replit](#45-replit-collaborative-browser-based-development) · [Cloudflare Workers](#46-cloudflare-workers-edge-computing-with-v8-isolates) · [Fly.io](#47-flyio-modern-application-hosting-with-microvms) · [Vercel Sandbox](#412-vercel-sandbox-firecracker-microvms-for-agent-workloads) · [AWS AgentCore](#413-aws-bedrock-agentcore-managed-agent-runtime--code-interpreter) · [Koyeb](#416-koyeb-sandboxes-bare-metal-microvms-for-ai-agents) · [Deno Sandbox](#419-deno-sandbox-firecracker-microvms-on-deno-deploy) · [Cloudflare Sandbox](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker)
   - **Self-hosted on servers:** [microsandbox](#43-microsandbox-self-hosted-microvms-for-untrusted-code) · [Kata Containers](#48-kata-containers-secure-container-runtime) · [llm-sandbox](#410-llm-sandbox-a-self-hosted-library-for-llm-generated-code) · [Kubernetes Agent Sandbox](#421-kubernetes-agent-sandbox-declarative-sandboxes-on-your-own-cluster)
-  - **On your own machine:** [Docker Sandboxes](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) · [Apple Containerization](#414-apple-containerization-vm-backed-containers-for-macos) · [NVIDIA OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) · [Brig](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) · [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows)
+  - **On your own machine:** [Docker Sandboxes](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) · [Apple Containerization](#414-apple-containerization-vm-backed-containers-for-macos) · [NVIDIA OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) · [Brig](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) · [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows) · [a13n-envd](#425-a13n-envd-os-native-sandboxing-for-agents)
   - **Other:** [WebContainers](#44-webcontainers-browser-native-development-runtime) · [Other platforms & CDEs](#49-other-notable-platforms--cloud-development-environments-cdes)
 - [5. Credential Injection Proxies](#5-credential-injection-proxies-keeping-secrets-out-of-sandboxed-code): [iron-proxy](#51-iron-proxy-an-egress-firewall-for-untrusted-workloads) · [Agent Vault](#52-infisical-agent-vault-a-local-tls-terminating-credential-proxy)
 - [6. Docker vs MicroVM](#6-docker-vs-microvm-for-sandboxing)
@@ -765,6 +765,18 @@ While the platforms above are specialized sandboxing runtimes, the broader categ
   * **Workload Suitability:** One-shot create-and-run calls or persistent containers with a full lifecycle (provision, start, execute, stop, deprovision).
 * **Adoption:** GitHub Copilot CLI uses MXC process isolation; NVIDIA brought [OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) to Windows on top of it, and OpenClaw runs on Windows through it.
 * **Unique Value Proposition:** An OS vendor's own containment API for agents, with a learning mode that records what a trusted tool actually touches and turns it into a policy. Note that eligible Windows builds send required diagnostic data to Microsoft.
+
+### **4.25. a13n-envd: OS-Native Sandboxing for Agents**
+
+* **GitHub:** [converge-ai-labs/agent-foundation](https://github.com/converge-ai-labs/agent-foundation)
+* **Website:** [Envd documentation](https://a13n.dev/docs/a13n-envd/)
+* **License:** [Apache-2.0](https://github.com/converge-ai-labs/agent-foundation/blob/main/LICENSE).
+* **Hosting:** Self-hosted as a native binary or [container image](https://a13n.dev/docs/a13n-envd/sandbox/).
+* **Underlying Technology:** Rust daemon for agent file and command operations over EIP (stdio, HTTP(S), or outbound reverse WebSocket).
+* **Capabilities:**
+  * **Filesystem and process isolation:** [Restricted mode](https://a13n.dev/docs/a13n-envd/isolation/) uses bubblewrap on Linux, Seatbelt on macOS, and experimental Microsoft eXecution Container (MXC) on Windows. Linux also offers a Landlock filesystem-only mode.
+  * **Network and credentials:** [Controlled egress](https://a13n.dev/docs/a13n-envd/egress/) on Linux supports exact-host allowlists and injects credentials into permitted HTTPS headers outside the worker; commands receive placeholders instead of the credentials.
+* **Isolation Boundary:** Native modes use OS-level isolation; mutually untrusted workloads need separate outer deployments. A [separate Linux VM build](https://a13n.dev/docs/a13n-envd/installation/) includes microVM backends.
 
 ## **5\. Credential Injection Proxies: Keeping Secrets Out of Sandboxed Code**
 
