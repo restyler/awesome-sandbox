@@ -16,8 +16,8 @@ This document provides a comprehensive, curated list and analysis of modern code
 - [3. Feature Matrix](#3-feature-matrix-at-a-glance-comparison) · [**By host OS: macOS, Linux, Windows**](#31-by-host-os-macos-linux-windows)
 - [4. Platform Profiles](#4-in-depth-platform-profiles)
   - **Cloud / SaaS:** [e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Daytona](#42-daytona-secure--elastic-infrastructure-for-ai-code) · [Replit](#45-replit-collaborative-browser-based-development) · [Cloudflare Workers](#46-cloudflare-workers-edge-computing-with-v8-isolates) · [Fly.io](#47-flyio-modern-application-hosting-with-microvms) · [Vercel Sandbox](#412-vercel-sandbox-firecracker-microvms-for-agent-workloads) · [AWS AgentCore](#413-aws-bedrock-agentcore-managed-agent-runtime--code-interpreter) · [Koyeb](#416-koyeb-sandboxes-bare-metal-microvms-for-ai-agents) · [Deno Sandbox](#419-deno-sandbox-firecracker-microvms-on-deno-deploy) · [Cloudflare Sandbox](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker)
-  - **Self-hosted on servers:** [microsandbox](#43-microsandbox-self-hosted-microvms-for-untrusted-code) · [Kata Containers](#48-kata-containers-secure-container-runtime) · [llm-sandbox](#410-llm-sandbox-a-self-hosted-library-for-llm-generated-code) · [Kubernetes Agent Sandbox](#421-kubernetes-agent-sandbox-declarative-sandboxes-on-your-own-cluster)
-  - **On your own machine:** [Docker Sandboxes](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) · [Apple Containerization](#414-apple-containerization-vm-backed-containers-for-macos) · [NVIDIA OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) · [Brig](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) · [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows)
+  - **Self-hosted on servers:** [microsandbox](#43-microsandbox-self-hosted-microvms-for-untrusted-code) · [Kata Containers](#48-kata-containers-secure-container-runtime) · [llm-sandbox](#410-llm-sandbox-a-self-hosted-library-for-llm-generated-code) · [Kubernetes Agent Sandbox](#421-kubernetes-agent-sandbox-declarative-sandboxes-on-your-own-cluster) · [CNCF wasmCloud](#425-cncf-wasmcloud-deny-by-default-webassembly-components-on-your-own-cluster) · [Cosmonic Control](#427-cosmonic-control-kubernetes-native-webassembly-with-brokered-credentials)
+  - **On your own machine:** [Docker Sandboxes](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents) · [Apple Containerization](#414-apple-containerization-vm-backed-containers-for-macos) · [NVIDIA OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) · [Brig](#420-brig-open-source-microvms-for-coding-agents-on-macos-and-linux) · [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows) · [Cosmonic Desktop](#426-cosmonic-desktop-local-webassembly-sandboxes-for-agents-tools-and-mcp-servers)
   - **Other:** [WebContainers](#44-webcontainers-browser-native-development-runtime) · [Other platforms & CDEs](#49-other-notable-platforms--cloud-development-environments-cdes)
 - [5. Credential Injection Proxies](#5-credential-injection-proxies-keeping-secrets-out-of-sandboxed-code): [iron-proxy](#51-iron-proxy-an-egress-firewall-for-untrusted-workloads) · [Agent Vault](#52-infisical-agent-vault-a-local-tls-terminating-credential-proxy)
 - [6. Docker vs MicroVM](#6-docker-vs-microvm-for-sandboxing)
@@ -57,7 +57,7 @@ The following table provides a comparative overview of the core sandboxing techn
 | [**bubblewrap** ↓](#bubblewrap) | Process-Level (namespaces) | ~Process spawn | Very Low | Linux with unprivileged user namespaces | High (host kernel, any Linux binary) | Local agent and tool sandboxing, Flatpak apps | [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows) · [llm-sandbox](#410-llm-sandbox-a-self-hosted-library-for-llm-generated-code); outside this guide: Flatpak |
 | [**Seatbelt** ↓](#macos-seatbelt) | Process-Level (kernel policy) | ~Process spawn | Very Low | macOS | Full (native macOS processes) | Local agent sandboxing on Macs, browser renderers | [srt](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) · [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) · [Amazing Sandbox](#417-amazing-sandbox-a-local-cli-wrapper-over-os-native-sandboxing) · [Microsoft MXC](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows); outside this guide: Chrome, Codex CLI |
 | [**Landlock** ↓](#landlock) | Process-Level (LSM) | ~Instant (process restricts itself) | Very Low | Linux 5.13+ | Full (native processes) | Tools and agents that restrict their own access | [nono](#418-nono-per-tool-call-brokered-sandboxing-for-agents) |
-| [**WebAssembly** ↓](#webassembly-wasm) | Runtime-Level | ~10ms | Very Low | Any platform | Limited (WASM modules) | Edge computing, plugin systems | [WebContainers](#44-webcontainers-browser-native-development-runtime) |
+| [**WebAssembly** ↓](#webassembly-wasm) | Runtime-Level | ~10ms | Very Low | Any platform | Limited (WASM modules) | Edge computing, plugin systems | [WebContainers](#44-webcontainers-browser-native-development-runtime) · [CNCF wasmCloud](#425-cncf-wasmcloud-deny-by-default-webassembly-components-on-your-own-cluster) · [Cosmonic Desktop](#426-cosmonic-desktop-local-webassembly-sandboxes-for-agents-tools-and-mcp-servers) · [Cosmonic Control](#427-cosmonic-control-kubernetes-native-webassembly-with-brokered-credentials) |
 | [**V8 Isolates** ↓](#v8-isolates) | Runtime-Level | ~1ms | Very Low | Any platform | JavaScript only | Edge functions, serverless JavaScript | [Cloudflare Workers](#46-cloudflare-workers-edge-computing-with-v8-isolates) |
 
 
@@ -163,6 +163,9 @@ This is the most lightweight form of sandboxing, where isolation is enforced by 
   - **Shopify Scripts** - uses WASM for safe execution of custom scripts
   - **Fastly Compute@Edge** - uses WASM for edge computing
   - **Wasmtime** - server-side WASM runtime
+  - [**CNCF wasmCloud** ↓](#425-cncf-wasmcloud-deny-by-default-webassembly-components-on-your-own-cluster) - runs WASM components as sandboxed workloads on Windows, Linux, Mac, or Kubernetes
+  - [**Cosmonic Desktop** ↓](#426-cosmonic-desktop-local-webassembly-sandboxes-for-agents-tools-and-mcp-servers) - runs agents, tools, and applicaitons as isolated WebAssembly sandboxes on a developer's machine
+  - [**Cosmonic Control** ↓](#427-cosmonic-control-kubernetes-native-webassembly-with-brokered-credentials) - run millions of sandboxed agents, tools, and applications as WebAssembly components on Kubernetes, with ingress, policy, and credential brokering
   - **Docker+WASM** - Docker Desktop now supports WASM containers
   - **Kubernetes** - supports WASM workloads through various runtimes
 
@@ -303,6 +306,9 @@ The following table provides a high-level, comparative overview of the leading c
 | [**srt** ↓](#422-anthropic-sandbox-runtime-srt-os-native-sandboxing-for-agents-and-mcp-servers) | OS-native (Seatbelt on macOS, bubblewrap on Linux) | Oct 2025 | 7.3k+ | Apache-2.0 | Yes (Only) | No | Writes allow-listed, reads deny-listed | Denied by default, per-domain allowlist via host proxies | Short & Long-Running (local processes) |
 | [**Cloudflare Sandbox SDK** ↓](#423-cloudflare-sandbox-sdk-per-user-linux-vms-driven-from-a-worker) | Linux VMs (Cloudflare Containers) owned by Durable Objects | Jun 2025 (beta), Oct 2026 (SDK v1.0) | 1.1k+ (SDK) | Apache-2.0 (SDK) / Proprietary (platform) | No | Yes | Persistent per sandbox; R2 backups, S3 mounts | On or off per sandbox, egress decided by the Worker | Short & Long-Running |
 | [**Microsoft MXC** ↓](#424-microsoft-execution-containers-mxc-native-agent-containment-on-windows) | OS-native backends (ProcessContainer, Windows Sandbox, WSLC, bubblewrap, Seatbelt) | Feb 2026 (repo), Jun 2026 (preview at Build) | 3.2k+ | MIT | Yes (Only) | No | Read-only / read-write / denied path lists | Outbound controls via proxy; host filtering depends on backend | Short & Long-Running |
+| [**CNCF wasmCloud** ↓](#425-cncf-wasmcloud-deny-by-default-webassembly-components-on-your-own-cluster) | WebAssembly components (Wasmtime) | Apr 2024 (v1.0), Mar 2026 (v2.0) | 2.5k+ | Apache-2.0 | Yes (Only) | No | None by default; granted per volume | Denied by default, per-host allowlist | Short & Long-Running (WASM components only) |
+| [**Cosmonic Desktop** ↓](#426-cosmonic-desktop-local-webassembly-sandboxes-for-agents-tools-and-mcp-servers) | WebAssembly components (Wasmtime, built with CNCF wasmCloud) | Sep 2026 | N/A | Proprietary (free for personal use) / Apache-2.0 (Agent SDK) | Yes (Only) | No | None by default; granted per volume | Denied by default, per-host allowlist | Short & Long-Running (Wasm components only) |
+| [**Cosmonic Control** ↓](#427-cosmonic-control-kubernetes-native-webassembly-with-brokered-credentials) | WebAssembly components on Kubernetes (Wasmtime, built with CNCF wasmCloud) | Dec 2026 (v1.0) | N/A | Proprietary (free tier) | Yes (Only) | No (runs on any cluster, including managed Kubernetes) | None by default; granted per volume | Denied by default, per-host allowlist; host-brokered credentials | Short & Long-Running (Wasm components only) |
 
 ### **3.1. By Host OS: macOS, Linux, Windows**
 
@@ -324,6 +330,8 @@ Cloud services ([e2b](#41-e2b-the-ai-agent-sandbox-runtime) · [Vercel Sandbox](
 | [**llm-sandbox** ↓](#410-llm-sandbox-a-self-hosted-library-for-llm-generated-code) | ✅ Docker / Podman | ✅ + bubblewrap, nsjail | ✅ Docker; ⚠️ MXC, WSL2 | Library with pluggable backends |
 | [**Docker/OCI containers** ↓](#dockeroci-containers) | ✅ inside Docker Desktop's Linux VM | ✅ | ✅ inside Docker Desktop / WSL2 | Namespaces (plus the VM on Mac and Windows) |
 | [**libkrun** ↓](#libkrun) | ✅ ARM64 | ✅ | — (WHP support announced) | MicroVM library |
+| [**CNCF wasmCloud** ↓](#425-cncf-wasmcloud-deny-by-default-webassembly-components-on-your-own-cluster) | ✅ | ✅ | ✅ | WebAssembly component per workload, in a local development host (`wash dev`) |
+| [**Cosmonic Desktop** ↓](#426-cosmonic-desktop-local-webassembly-sandboxes-for-agents-tools-and-mcp-servers) | ✅ Apple silicon, Intel | ✅ | ✅ | WebAssembly component per agent and tool (public beta) |
 | [**Seatbelt** ↓](#macos-seatbelt) | ✅ | — | — | Kernel policy per process |
 | [**Windows Sandbox**](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/) | — | — | ✅ Pro / Enterprise / Education | Disposable desktop VM, reset on close |
 | Linux-only building blocks: [Firecracker](#firecracker), [gVisor](#gvisor), [nsjail](#nsjail), [Kata](#48-kata-containers-secure-container-runtime), [Incus](#incus-system-containers), [bubblewrap](#bubblewrap), [Landlock](#landlock), [Kubernetes Agent Sandbox](#421-kubernetes-agent-sandbox-declarative-sandboxes-on-your-own-cluster) | — | ✅ | ⚠️ WSL2 | — |
@@ -766,9 +774,76 @@ While the platforms above are specialized sandboxing runtimes, the broader categ
 * **Adoption:** GitHub Copilot CLI uses MXC process isolation; NVIDIA brought [OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) to Windows on top of it, and OpenClaw runs on Windows through it.
 * **Unique Value Proposition:** An OS vendor's own containment API for agents, with a learning mode that records what a trusted tool actually touches and turns it into a policy. Note that eligible Windows builds send required diagnostic data to Microsoft.
 
+### **4.25. CNCF wasmCloud: Deny-by-Default WebAssembly Components on Your Own Cluster**
+
+* **Overview:** CNCF wasmCloud is an open-source project, at the CNCF's Incubating level, for running WebAssembly components on Kubernetes, in a datacenter or at the edge. A component starts with no files, network or environment access, and the host grants each capability separately. Many components share one host, so it packs more densely than a container per workload; typically applications are measured in kilobytes.
+* **Built on:** [WebAssembly](#webassembly-wasm) components on Wasmtime
+* **GitHub:** [wasmCloud/wasmCloud](https://github.com/wasmCloud/wasmCloud)
+* **Website:** [wasmcloud.com](https://wasmcloud.com/)
+* **Launch Date:** Joined the CNCF in July 2021 and moved to Incubating in November 2024. Version 1.0 shipped in April 2024 and 2.0 in March 2026.
+* **GitHub Stars:** Approximately 2,500.
+* **License:** **Apache-2.0**.
+* **Hosting:**
+  * **SaaS:** No.
+  * **Self-Hosted:** Yes, exclusively. A Helm chart installs the operator and hosts on Kubernetes, and the `wash` CLI runs a development host on macOS, Linux and Windows.
+* **Capabilities:**
+  * **System Calls:** None by default. A workload declares both input and output dependencies; workloads are strictly limited.
+  * **Filesystem Access:** None by default. A workload can mount an ephemeral volume or a directory the host allows, and sees only the mounted path.
+  * **Network Access:** Outbound requests are denied unless the destination is on the workload's `allowedHosts` list. An empty list denies everything.
+  * **Credentials:** A secret granted to a workload is delivered to it, as configuration or as an opaque handle from a secrets plugin, and the workload makes the authenticated call itself.
+  * **Workload Suitability:** Agents, Applications, Functions, HTTP services, plugins and agent tools written in languages that compile to components, such as Rust, Go and TypeScript. Workloads are Kubernetes custom resources that scale with the Horizontal Pod Autoscaler or KEDA.
+* **Security Model:** This is **runtime isolation, not VM isolation**. Workloads on one host are separated by the WebAssembly runtime, enabling high density and performance.
+* **Adoption:** American Express has described building its internal functions platform on wasmCloud ([WasmCon 2024 keynote](https://wasmcon24.sched.com/event/1qEPW/keynote-faas-platform-engineering-with-wasm-vamsi-sangavarapu-vp-of-engineering-american-express), [write-up](https://thenewstack.io/amexs-faas-uses-webassembly-instead-of-containers/)). Orange and MachineMetrics gave [user talks at Cloud Native Wasm Day 2024](https://wasmcloud.com/blog/wasmio-kubeconeu-preview/).
+* **Guides:** [Quickstart](https://wasmcloud.com/docs/quickstart/), [Kubernetes custom resources](https://wasmcloud.com/docs/kubernetes-operator/crds/).
+* **Unique Value Proposition:** A vendor-neutral, CNCF-governed way to run WebAssembly sandboxes as ordinary Kubernetes workloads.
+
+### **4.26. Cosmonic Desktop: Local WebAssembly Sandboxes for Agents, Tools and MCP Servers**
+
+* **Overview:** Cosmonic Desktop is a desktop app that runs agents, tools, MCP servers, and applications on a developer's machine as WebAssembly components that start with no files, network or credentials. The agent's harness and each of its tools get separate sandboxes with separate isolated capability grants. An integrated MCP server enables developers to go from prompt to production, building sandboxed applications directly in WebAssembly.
+* **Built on:** [WebAssembly](#webassembly-wasm) components on Wasmtime, built with [CNCF wasmCloud](#425-cncf-wasmcloud-deny-by-default-webassembly-components-on-your-own-cluster)
+* **GitHub:** [cosmonic-labs/agent-sdk](https://github.com/cosmonic-labs/agent-sdk) (the Agent SDK; the app is closed source)
+* **Website:** [cosmonic.com/desktop](https://cosmonic.com/desktop/)
+* **Launch Date:** September 2026.
+* **License:** **Proprietary** (closed source), free for personal use; **Apache-2.0** for the Agent SDK.
+* **Hosting:**
+  * **SaaS:** No.
+  * **Self-Hosted:** Yes, exclusively, on the developer's own machine: macOS, Linux and Windows. It needs no account. Runs in air gapped environments.
+* **Capabilities:**
+  * **Filesystem Access:** None by default. A workload can mount an ephemeral volume or a host directory, read-only or read-write, and sees only the mounted path.
+  * **Network Access:** Outbound requests are denied unless the destination is on the workload's allowlist.
+  * **Credentials:** Desktop makes the model calls and holds the keys, so a sandboxed agent never receives them. Other secrets are stored as references that the host resolves, not as plain text in the workload's spec.
+  * **Workload Suitability:** Agents, MCP servers and generated code written in languages that compile to components, such as Rust, Go and TypeScript. Codex, Pi and Goose can run as sandboxed agents. A natively installed agent such as Claude Code keeps its own permissions; only the code and MCP servers it builds are sandboxed.
+* **Security Model:** This is **runtime isolation**. Workloads are separated by the WebAssembly runtime, as Cosmonic's [security documentation](https://cosmonic.com/docs/agent-sdk/security-model/) explains.
+* **Guides:** [Build your first agent](https://cosmonic.com/docs/agent-sdk/build-your-first-agent/), [sandbox an MCP server](https://cosmonic.com/docs/desktop/sandbox-mcp-servers/).
+* **Unique Value Proposition:** Grants are scoped to each agent, tool, or application rather than to one boundary around the whole agent, and the same workload format can move to a Kubernetes cluster.
+
+### **4.27. Cosmonic Control: Kubernetes-Native WebAssembly with Brokered Credentials**
+
+* **Overview:** Cosmonic Control is the enterprise distribution of [CNCF wasmCloud](#425-cncf-wasmcloud-deny-by-default-webassembly-components-on-your-own-cluster): a control plane that runs WebAssembly components as ordinary Kubernetes workloads. Components are published as OCI artifacts, described by custom resources, and deployed with Helm, `kubectl` or GitOps. Many sandboxes share one host pod, and each starts with no files, network or credentials. Integrates directly into existing k8s environments in the cloud, on premise, and air-gapped networks. Runs millions of isolated agents, tools, MCP servers, and applications as deny-by-default sandboxes.
+* **Built on:** [WebAssembly](#webassembly-wasm) components on Wasmtime, built with [CNCF wasmCloud](#425-cncf-wasmcloud-deny-by-default-webassembly-components-on-your-own-cluster)
+* **Website:** [cosmonic.com/control](https://cosmonic.com/control/)
+* **Launch Date:** Version 1.0 shipped in December 2026.
+* **License:** **Proprietary** (closed source), with a free tier and a paid enterprise tier.
+* **Hosting:**
+  * **SaaS:** No.
+  * **Self-Hosted:** Yes, exclusively, on any Kubernetes cluster: managed, on-premises or air-gapped.
+* **Capabilities:**
+  * **Filesystem Access:** None by default. A workload sees only the volumes mounted into it.
+  * **Network Access:** Outbound requests are denied unless the destination is on the workload's allowlist. Built-in ingress balances load across hosts and can split traffic between versions.
+  * **Credential Brokering:** Host plugins hold a credential and make the call themselves. Model keys and NATS credentials never enter a component, and Kafka credentials stay on the host once they are declared host-owned. A Kubernetes Secret that you grant to a component directly is still delivered to it.
+  * **Policy:** Ships Kyverno and ValidatingAdmissionPolicy sets for egress, registries, image digests, placement and limits. Kafka access can be limited by topic.
+  * **Operations:** Highly available by default on clusters of three or more nodes. Scales with the Horizontal Pod Autoscaler or KEDA, bundles metrics, logs and traces, and ships build provenance, SBOMs and VEX documents with its releases.
+  * **Workload Suitability:** HTTP services, plugins, third-party code, MCP servers and agents that compile to components. Agents and GPU hosts are still marked experimental.
+  * **Startup and Density:** By Cosmonic's own measurements, a fresh component instance starts in about 0.2 ms inside a running host, after a one-time compile of tens of milliseconds. Its [density test](https://cosmonic.com/blog/cosmonic-agent-sdk/) held 1.75 million agents on one 64-core Arm server with 128 GB of memory, using a mock model and no tools.
+* **Security Model:** This is **runtime isolation, not VM isolation**. Workloads on one host are separated only by the WebAssembly runtime, and Cosmonic's [security documentation](https://cosmonic.com/docs/agent-sdk/security-model/) advises putting mutually hostile tenants on separate hosts.
+* **Guides:** [Install Cosmonic Control](https://cosmonic.com/docs/install-cosmonic-control/), [run an agent on Kubernetes](https://cosmonic.com/docs/agent-sdk/run-on-control/), [comparison with open-source wasmCloud](https://cosmonic.com/control/#compare).
+* **Unique Value Proposition:** WebAssembly sandboxes managed with the Kubernetes tools a platform team already uses, with credentials kept on the host. Workloads built on standard interfaces also run unchanged on open-source wasmCloud.
+
 ## **5\. Credential Injection Proxies: Keeping Secrets Out of Sandboxed Code**
 
 A sandbox stops an agent from touching your filesystem or process tree, but it doesn't answer a separate question: how does that agent call an authenticated API without ever holding the actual API key? Several platforms above, [**Docker Sandboxes** ↓](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents), [**Vercel Sandbox** ↓](#412-vercel-sandbox-firecracker-microvms-for-agent-workloads), [**AWS Bedrock AgentCore** ↓](#413-aws-bedrock-agentcore-managed-agent-runtime--code-interpreter), [**nono** ↓](#418-nono-per-tool-call-brokered-sandboxing-for-agents), and [**Deno Sandbox** ↓](#419-deno-sandbox-firecracker-microvms-on-deno-deploy), all answer it the same way: route outbound traffic through a proxy, give the sandboxed code a placeholder token instead of the real credential, and have the proxy swap in the real value only when a request matches an allowed destination. If the sandbox is compromised, whatever it exfiltrates is a token that's worthless outside the proxy.
+
+[**Cosmonic Control** ↓](#427-cosmonic-control-kubernetes-native-webassembly-with-brokered-credentials) reaches the same goal without a placeholder token: host plugins hold the credential and make the call, so the sandboxed code asks for the operation and never handles a secret for it.
 
 The two projects below implement that pattern as standalone, general-purpose tools rather than as a feature bundled into one specific sandbox platform, so they can sit in front of any sandbox, container, or CI job you already run.
 
@@ -901,7 +976,7 @@ This is the most important trade-off. Your choice depends on your threat model.
 * **For Balanced Security and Compatibility:** If you need stronger isolation than standard containers but can't use hardware virtualization, an application kernel is a good choice. It reduces the attack surface without requiring hardware virtualization.  
   * **Recommended:** **gVisor**.  
 * **For Maximum Performance and Speed:** If your workload is well-defined, you have some trust in the code, and startup time and resource overhead are most critical (e.g., high-volume, short-lived edge functions), a language-runtime-based sandbox is most efficient.  
-  * **Recommended:** A platform built on **WebAssembly (WASM)** or **V8 Isolates**.
+  * **Recommended:** A platform built on **WebAssembly (WASM)**, such as **CNCF wasmCloud** (see [4.25](#425-cncf-wasmcloud-deny-by-default-webassembly-components-on-your-own-cluster)), or **V8 Isolates**.
 
 ### **Axis 2: Stateless Functions vs. Stateful Workloads**
 
@@ -923,7 +998,7 @@ Your organization's operational model and compliance requirements will determine
   * **Recommended:** **e2b** and **Daytona** provide mature, feature-rich SaaS offerings (Daytona is SaaS-only as of June 2026, see its [4.2 profile](#42-daytona-secure--elastic-infrastructure-for-ai-code), so it no longer fits the self-hosted list below). **Vercel Sandbox**, **AWS Bedrock AgentCore**, **Koyeb Sandboxes**, and **Deno Sandbox** are also SaaS-only, and are the natural choice if you're already building on Vercel, AWS, Koyeb, or Deno Deploy respectively.  
 * **For Full Control (Self-Hosted):** If you have strict data sovereignty, regulatory compliance (e.g., GDPR), or security policies that mandate running all infrastructure within your own network perimeter, a self-hosted solution is necessary.  
   * **Recommended:** **microsandbox** is self-hosted by design and is the most straightforward choice for this model.  
-    **e2b**, **Gitpod**, and **Coder** also offer robust self-hosting options, typically as part of their enterprise offerings (**Daytona** offered this previously but no longer does; see [4.2](#42-daytona-secure--elastic-infrastructure-for-ai-code)). **Docker Sandboxes** and **NVIDIA OpenShell** are self-hosted by design for local agent sandboxing, **Apple Containerization** fills the same role specifically on Apple Silicon Macs, and **Amazing Sandbox** and **nono** are both lightweight options for wrapping individual commands or tool calls rather than running a full persistent agent environment, with **nono** additionally sandboxing each tool the agent delegates to, not just the agent process itself.
+    **e2b**, **Gitpod**, and **Coder** also offer robust self-hosting options, typically as part of their enterprise offerings (**Daytona** offered this previously but no longer does; see [4.2](#42-daytona-secure--elastic-infrastructure-for-ai-code)). **Docker Sandboxes** and **NVIDIA OpenShell** are self-hosted by design for local agent sandboxing, **Apple Containerization** fills the same role specifically on Apple Silicon Macs, and **Amazing Sandbox** and **nono** are both lightweight options for wrapping individual commands or tool calls rather than running a full persistent agent environment, with **nono** additionally sandboxing each tool the agent delegates to, not just the agent process itself. **CNCF wasmCloud** runs WebAssembly sandboxes on your own Kubernetes cluster, for code that can be compiled to a component. **Cosmonic Control** does the same with ingress, policy sets and credential brokering included, and supports air-gapped clusters.
 
 ### **Axis 4: AI/Agent-Specific vs. General-Purpose**
 
