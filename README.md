@@ -781,7 +781,7 @@ While the platforms above are specialized sandboxing runtimes, the broader categ
   * **SaaS:** No.
   * **Self-Hosted:** Yes, exclusively: a macOS app, or a headless server on Linux managed from the Bromure client.
 * **Underlying Technology:** On macOS, each machine is a Virtualization.framework VM whose system disk is a copy-on-write clone of a shared, signed Ubuntu 24.04 base image, with a separate private home disk. On a Linux server, each workspace is its own Firecracker microVM. A host-side MITM proxy swaps fake credentials for real ones on the wire, so the real secrets never enter the VM.
-* **Requirements:** An Apple-silicon Mac (M1 or newer) on macOS 14 or later; there is no Intel build. A Linux server running Ubuntu 24.04 or later on x86-64 with KVM.
+* **Requirements:** An Apple-silicon Mac (M1 or newer) on macOS 14 or later; there is no Intel build. A Linux server running Ubuntu 24.04 or later on x86-64 or ARM64 with KVM.
 * **Capabilities:**
   * **Filesystem Access:** Persistent: one VM per machine, reused across runs, with its system disk and home disk kept between runs.
   * **Network Access:** Every connection the VM opens is checked on the host. The default engine, the Bromure Firewall, is an ordered allow/deny rule table whose default for unmatched traffic is Allow or Deny; the OpenShell + Sentry engine denies everything a policy does not allow. API keys and tokens added in Bromure stay on the host, and the VM gets stand-ins.
