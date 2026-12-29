@@ -766,6 +766,21 @@ While the platforms above are specialized sandboxing runtimes, the broader categ
 * **Adoption:** GitHub Copilot CLI uses MXC process isolation; NVIDIA brought [OpenShell](#415-nvidia-openshell-policy-governed-sandboxing-for-autonomous-agents) to Windows on top of it, and OpenClaw runs on Windows through it.
 * **Unique Value Proposition:** An OS vendor's own containment API for agents, with a learning mode that records what a trusted tool actually touches and turns it into a policy. Note that eligible Windows builds send required diagnostic data to Microsoft.
 
+### **4.25. Project ALICE: MicroVM Sandboxes with a Declarative Fake Internet**
+
+* **Overview:** Drop an AI agent into a world you composed. Project ALICE runs AI agents inside a real per-run Linux microVM while a host-side DNS/HTTP/TLS gateway replaces the real internet with a declarative YAML world of fictional websites, services, files, and simulated external events.
+* **Built on:** QEMU microVMs (HVF on macOS Apple Silicon, KVM on Linux) with per-run `qcow2` copy-on-write overlays
+* **GitHub:** [Perry2004/project-alice](https://github.com/Perry2004/project-alice)
+* **License:** **MIT**.
+* **Hosting:**
+  * **SaaS:** No.
+  * **Self-Hosted:** Yes, local CLI and built-in web trace viewer.
+* **Capabilities:**
+  * **Filesystem Access:** Ephemeral per-run `qcow2` overlay seeded from a declarative world bundle (`world.yaml`).
+  * **Network Access:** All outbound DNS/HTTP/TLS traffic from the guest is intercepted by a host-side gateway that serves synthetic responses or LLM-simulated external actors—no direct egress to the real internet.
+  * **Observability:** Full session trace recording (tool calls, reasoning, network requests) with a local web viewer for post-run inspection.
+* **Unique Value Proposition:** Separates real OS execution from external world state so researchers and developers can evaluate autonomous agent behavior, safety, and failure modes in realistic, fully contained scenarios.
+
 ## **5\. Credential Injection Proxies: Keeping Secrets Out of Sandboxed Code**
 
 A sandbox stops an agent from touching your filesystem or process tree, but it doesn't answer a separate question: how does that agent call an authenticated API without ever holding the actual API key? Several platforms above, [**Docker Sandboxes** ↓](#411-docker-sandboxes-disposable-microvms-for-ai-coding-agents), [**Vercel Sandbox** ↓](#412-vercel-sandbox-firecracker-microvms-for-agent-workloads), [**AWS Bedrock AgentCore** ↓](#413-aws-bedrock-agentcore-managed-agent-runtime--code-interpreter), [**nono** ↓](#418-nono-per-tool-call-brokered-sandboxing-for-agents), and [**Deno Sandbox** ↓](#419-deno-sandbox-firecracker-microvms-on-deno-deploy), all answer it the same way: route outbound traffic through a proxy, give the sandboxed code a placeholder token instead of the real credential, and have the proxy swap in the real value only when a request matches an allowed destination. If the sandbox is compromised, whatever it exfiltrates is a token that's worthless outside the proxy.
